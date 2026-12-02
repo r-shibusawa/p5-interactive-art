@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ76 世界モデル ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ff7864;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 76</b> &nbsp;/&nbsp; World Models</div>
+      <h1>世界モデル<br>コード集</h1>
+      <p class="lead">「こうしたら、こうなる」を頭の中で予測できれば、やってみる前に試せる。行動から次の状態を予測する世界モデルをデータから学び、予測を重ねたときのずれ、頭の中で候補を試すモデル予測制御と交差エントロピー法、モデルの穴を突く計画、想像の中の練習、アンサンブルで測る自信のなさ、画像を潜在変数に縮める自己符号化器、潜在空間での予測、意味を予測する JEPA と崩壊、操作できる動画、「もしも」の未来、音とカメラまで。「本物の世界」は小さなシミュレーションで、07・11・12 は研究の考え方だけを取り出したおもちゃ版です。どのスケッチもライブラリなしで本当に計算し、起動時の自己テストで式・有限差分・最小二乗と照合しています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「世界モデルの道具」まで</b>全部コピー。まずキャンバスをクリック。音（14）は音量を小さめから、カメラ（15）は許可（なくても合成画像で動く）</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 76: World Models — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '予測する', items: [
+        { id: '00_what_is_world_model', title: '世界モデルとは', desc: '本物の世界（水槽の円盤）と頭の中のモデル（小さな MLP）に同じ行動を入れる。最初は合わないが、データを集めて学ぶと合ってくる。「行動 → 次の状態」の予測' },
+        { id: '01_linear_dynamics_fit', title: '直線で予測する', desc: 'ばねにつながれた台車の記録から x(t+1) = A x(t) + B u(t) を最小二乗で推定。本物の A, B との比較、データが少ないとき・ノイズが多いとき' },
+        { id: '02_mlp_dynamics', title: '曲がった世界は MLP で', desc: '振り子の角加速度（sin で曲がっている）を直線と小さな MLP で予測。学習データの範囲の外では MLP も外れる' },
+        { id: '03_rollout_error', title: '予測を重ねるとずれる', desc: '1 歩先はよく当たっても、予測を次の入力に重ねると誤差が増える。1 歩だけ学ぶ ⇔ K 歩続けて学ぶ。何歩先かと誤差のグラフ' },
+      ] },
+      { no: 'STEP 2', title: '頭の中で計画する', items: [
+        { id: '04_random_shooting_mpc', title: '頭の中で試す', desc: '2 関節の腕。学んだモデルの中で 64 通りの行動の列を試し、いちばん良い最初の 1 歩だけ実行してくり返す（モデル予測制御）' },
+        { id: '05_cem_planning', title: '候補を賢く絞る', desc: '円盤を押して穴に入れる。良かった候補に寄せながら探す交差エントロピー法と、ランダムシューティングを同じ回数でくらべる' },
+        { id: '06_model_vs_true_planning', title: 'モデルが間違っていると', desc: '計画はモデルの「穴」（データのない場所）を近道だと思いこむ。本物の式 ⇔ 学んだ地図で計画、本物の経験を学ぶと穴がふさがる' },
+        { id: '07_imagination_training', title: '夢の中で練習する', desc: '潜在空間の世界モデルの中で想像した未来だけで方策を練習し、本物で試す。本物を使う回数がずっと少ない（Dreamer の考え方のおもちゃ版）', tags: ['TOY'] },
+      ] },
+      { no: 'STEP 3', title: '潜在空間と不確かさ', items: [
+        { id: '08_ensemble_uncertainty', title: '自信のなさを知る', desc: '5 つのモデルの予測のばらつきを不確かさの地図に。速さ = 平均 − λ × ばらつき でいちばん早い道を探すと、知らない沼を避ける' },
+        { id: '09_autoencoder_frames', title: '画像を少ない数に', desc: '16 × 16 の「ボールが跳ねる」画像を自己符号化器で 6 個の数に縮めて戻す。潜在変数を動かすと画像が変わる' },
+        { id: '10_latent_dynamics', title: '潜在空間で予測する', desc: '潜在変数の上で次の時刻を予測し、画像に戻して「予測の動画」に。本物とくらべ、何コマ先までもつか' },
+        { id: '11_jepa_latent_prediction', title: '画素ではなく意味を予測する', desc: '目標側のエンコーダの潜在を予測する（JEPA の考え方のおもちゃ版）。EMA で追いかけると学べ、無いと全部同じ値に潰れる（崩壊）', tags: ['TOY'] },
+      ] },
+      { no: 'STEP 4', title: '動く世界をつくる', items: [
+        { id: '12_action_video_prediction', title: '操作できる動画', desc: 'パドルの操作を入れて次の画像を予測するモデルを学び、そのモデルの中だけでゲームを動かす（操作できる世界のおもちゃ版）', tags: ['TOY'] },
+        { id: '13_counterfactual', title: 'もしも', desc: '同じ場面から「左に押したら」「押さなかったら」「右に押したら」の 3 つの未来を世界モデルで描き、1 つ選んで本物で確かめる' },
+      ] },
+      { no: 'STEP 5', title: '音・自由制作', items: [
+        { id: '14_predictive_rhythm', title: '次の拍を予測する', desc: 'ゆらぐリズムを聞いて次の音の時刻を予測し、その時刻に高い音を鳴らす。テンポが変わるとずれが大きくなってから合ってくる', tags: ['SOUND'] },
+      ] },
+      { no: 'EXTRA', title: '発展編', items: [
+        { id: '15_webcam_next_frame', title: 'カメラの次の瞬間を予測', desc: '32 × 24 のカメラ画像の次のコマを直前の動きから直線で予測し、誤差の画像を並べる。予測できない動きが光る', tags: ['CAMERA'] },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series76/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

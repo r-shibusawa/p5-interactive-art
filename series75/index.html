@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ75 生成モデルで動きをつくる ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #8c9cff;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 75</b> &nbsp;/&nbsp; Generative Policies</div>
+      <h1>生成モデルで<br>動きをつくる コード集</h1>
+      <p class="lead">正解の動きが 1 つとは限らない。だから「平均」ではなく「分布」から行動を引く。逆関数法・棄却法・スコアとランジュバン法から始めて、ノイズを足す前向きの過程、ノイズを当てて逆向きにたどる拡散モデル、段数を減らす DDIM、直線の道で速度を学ぶフローマッチングとリフロー、そして障害物の位置を条件にした方策、軌跡ごとの生成と後退ホライズン、ガイダンス、インペインティング、行動のトークン、VAE とエネルギーモデル、音とカメラまで。どれも本物の生成方策をうんと小さくしたおもちゃで、小さな MLP の逆伝播と Adam を手書きし、起動時の自己テストで式・有限差分・手計算と照合しています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「生成モデルの道具」まで</b>全部コピー。まずキャンバスをクリック。学習は少しずつ進むので 10〜30 秒待つ。音（14）は音量を小さめから、カメラ（15）は許可（なくてもマウスで動く）</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 75: Generative Policies — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '行動を「引く」', items: [
+        { id: '00_why_generative', title: '平均ではなく分布を学ぶ', desc: '障害物を右からも左からも避けるお手本。平均を当てる回帰はまん中を通ってぶつかり、分布から引くと左右に分かれて避ける。障害物の位置ごとのぶつかる割合' },
+        { id: '01_sampling_basics', title: '分布から引くとは', desc: '0〜1 の一様乱数から、山が 2 つの分布を逆関数法と棄却法で作る。ヒストグラムが形に近づく。生成モデルは「この変換を学ぶ」こと' },
+        { id: '02_langevin_score', title: 'スコアと坂のぼり', desc: '確率ののぼり坂の向き（スコア）を矢印で描き、ノイズつきで坂をのぼる点（ランジュバン法）が分布の形に集まる。式のスコアと学んだスコア' },
+        { id: '03_forward_noising', title: '少しずつノイズを足す', desc: 'ハートの形の点に 1 段ずつノイズを足すと、最後はただの正規分布に。β のスケジュール、閉じた式で一気に t まで飛べること、正規分布との KL' },
+      ] },
+      { no: 'STEP 2', title: '拡散とフロー', items: [
+        { id: '04_ddpm_train_sample', title: '拡散モデル（おもちゃ版）', desc: '三日月・8 つの山・うずまきを、足したノイズを当てる小さな MLP で学び、ノイズから 40 段かけて逆向きにたどって点を作る' },
+        { id: '05_ddim_steps', title: '段数を減らす（DDIM）', desc: '同じネットで、確率的な 40 段と決定的な DDIM 1〜40 段をくらべる。段数と分布とのずれ・計算の回数' },
+        { id: '06_flow_matching', title: 'フローマッチング', desc: 'ノイズとデータを直線で結んだ速度を学び、常微分方程式を数ステップで解いて点を運ぶ。オイラー法とホイン法、ステップ数と品質' },
+        { id: '07_rectified_flow', title: '道をまっすぐに（リフロー）', desc: '学んだフローで作った（ノイズ, 結果）の組で学び直すと、軌跡がまっすぐになり 1 ステップでもよい点になる' },
+      ] },
+      { no: 'STEP 3', title: '行動の生成に使う', items: [
+        { id: '08_conditional_policy', title: '状況に応じた行動', desc: '障害物の位置を条件として入力に足したフローの方策。マウスで障害物を動かすと、その場で中継点の分布（左右 2 つの山 ↔ 1 つ）が変わる' },
+        { id: '09_trajectory_chunks', title: '軌跡ごと生成する', desc: '先の 16 点の軌跡をまとめて生成し、最初の k 点だけ実行して作り直す（後退ホライズン）。ぶつかる回数・左右の迷い・なめらかさ' },
+        { id: '10_guidance', title: '生成をあとから曲げる（ガイダンス）', desc: '条件あり・なしを混ぜる分類器なしガイダンスと、障害物から離れる向きを足すガイダンス。強くすると安全だが多様性が減る' },
+        { id: '11_inpainting_constraints', title: '決まっている部分を固定して埋める', desc: '軌跡の始点・終点・経由点を固定し、残りを拡散の逆向きの過程で埋める（インペインティング）。経由点をクリックで追加' },
+      ] },
+      { no: 'STEP 4', title: 'ほかの生成のしかた', items: [
+        { id: '12_action_tokens', title: '行動を言葉のように（トークン）', desc: '連続の行動を区間に分けてトークンにし、MLP + ソフトマックスで次のトークンを 1 つずつ引く自己回帰モデル。区間の数と誤差、温度' },
+        { id: '13_vae_energy', title: 'VAE とエネルギーモデル', desc: '圧縮して戻す VAE（再パラメータ化、KL の重み）と、エネルギーを学んでランジュバン法で下るモデル。とらえた山の数をくらべる' },
+      ] },
+      { no: 'STEP 5', title: '音・自由制作', items: [
+        { id: '14_diffusion_sound', title: 'ノイズから音が生まれる', desc: '8 音のメロディを拡散モデルで学び、ノイズから逆向きにたどる途中の段を鳴らして聞く。でたらめな跳び → なめらかな動き → 音階の音へ', tags: ['SOUND'] },
+      ] },
+      { no: 'EXTRA', title: '発展編', items: [
+        { id: '15_webcam_conditioned_generation', title: 'カメラで動かす生成方策', desc: 'カメラ画像のいちばん明るい所（スマホのライトなど）を障害物として、条件つきの方策が避ける道をその場で生成。カメラがなければマウスで', tags: ['CAMERA'] },
+      ] },
+    ];
+
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series75/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

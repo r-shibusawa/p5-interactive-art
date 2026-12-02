@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ74 模倣学習 ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #f6dc6e;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 74</b> &nbsp;/&nbsp; Imitation Learning</div>
+      <h1>模倣学習<br>コード集</h1>
+      <p class="lead">人がお手本を見せ、ロボットがまねる。いまのロボット学習の主役。行動クローニング、まちがいが積み重なる問題と DAgger、お手本に揺らぎを入れる集め方、右からも左からも避けるお手本と混合密度ネットワーク、行動チャンク、目標つきの方策、データの質と量、逆強化学習、GAIL のおもちゃ版、まねるか試行錯誤か、データの水増し、マウスで見せるお手本と人の割り込み、音とカメラまで。どのスケッチもお手本（本物の計画・制御）とネットと学習をライブラリなしで実装し、起動時の自己テストで勾配などを照合しています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「模倣学習の道具」まで</b>全部コピー。実行したらまずキャンバスをクリック。音（14）は音量を小さめから、カメラ（15）は許可する</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 74: Imitation Learning — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: 'まねて学ぶ', items: [
+        { id: '00_behavior_cloning', title: '行動クローニング', desc: 'コースを走るお手本（PD 制御）の（観測, ハンドル）を集め、小さなニューラルネットで回帰する。学習曲線と、学んだ方策でひとりで走らせた結果' },
+        { id: '01_compounding_error', title: 'まちがいが積み重なる', desc: '少しずれるとお手本に無い状態に入り、さらにずれる。お手本の道からの距離を時間とともにグラフに。立て直せないと ε T²/2、立て直せれば ε T' },
+        { id: '02_dagger', title: 'DAgger', desc: '学んだ方策で走り、訪れた状態にお手本が正解のハンドルを付け足して学び直す。ラウンドごとの成功率を、行動クローニングだけとくらべる' },
+        { id: '03_noise_injection', title: 'お手本に揺らぎを入れる', desc: '集めるときにわざとハンドルをゆらし、お手本が立て直す行動を記録する（DART の考え方）。データの量を 4 倍にするのとくらべる' },
+      ] },
+      { no: 'STEP 2', title: 'お手本はひとつではない', items: [
+        { id: '04_multimodal_demos', title: '右から避けても左から避けてもよい', desc: '左右どちらからも避けるお手本を平均二乗誤差で学ぶと、平均 = 真ん中を進んでぶつかる。混合密度ネットワーク（K 個の正規分布）なら 2 つの道を表せる' },
+        { id: '05_action_chunking', title: '行動チャンク', desc: '先の 16 歩をまとめて予測する。チャンクの長さとなめらかさ・反応の遅さ、重なった予測を指数の重みで平均する時間アンサンブル（ACT のおもちゃ版）' },
+        { id: '06_goal_conditioned', title: '目標つきの方策', desc: '目標も入力にした 1 つの方策でいろいろな目標へ。着かなかった軌跡も「実はそこが目標だった」と付け替えると、全部が成功例になる' },
+        { id: '07_dataset_quality', title: 'データの質と量', desc: 'うまい人・ふつうの人・へたな人のお手本の混ぜ方と周回数を変えた 12 個の方策の成功率の表。量より質になる場合、失敗の回を除く効果' },
+      ] },
+      { no: 'STEP 3', title: '何を目指していたかを推し量る', items: [
+        { id: '08_inverse_rl', title: '逆強化学習', desc: '格子の世界で専門家の道だけから「どの地形が好まれるか」の報酬を最大エントロピー IRL で推定。推定した報酬のヒートマップと、そこから計画した道' },
+        { id: '09_gail_discriminator', title: '本物らしさを判定して学ぶ', desc: 'お手本と方策の動きを見分ける判別器（ロジスティック回帰）の「お手本らしさ」を報酬に方策を改善する（GAIL のおもちゃ版）。動いていく境界' },
+        { id: '10_bc_vs_rl', title: 'まねるか、試行錯誤か', desc: '同じ迷路を、まねる（速いがお手本どまり）・Q 学習（遅いがお手本を超えうる）・まねてから Q 学習で解き、試行回数と成績をくらべる' },
+        { id: '11_data_augmentation', title: 'データを水増しする', desc: '画像を見て物の位置へ手を動かす方策。左上だけのお手本を、ずらす・回す（正解もいっしょに）・ノイズで水増しすると、どこに置いても当たる' },
+      ] },
+      { no: 'STEP 4', title: '人が教える', items: [
+        { id: '12_mouse_teleop_bc', title: '自分でお手本を見せる', desc: 'マウスでアームの手先を動かし、物を押して目標に入れるお手本を見せる。その場で行動クローニングし、ロボットがまねして押す' },
+        { id: '13_correction_feedback', title: '途中で直す', desc: 'ロボットが壁にぶつかりそうになったらマウスで割り込んで直す。直した部分だけを重く学ぶロボットと、重みなしのロボットのひとりで通れる割合をくらべる' },
+      ] },
+      { no: 'STEP 5', title: '音・自由制作', items: [
+        { id: '14_melody_imitation', title: 'メロディをまねる', desc: '弾いたメロディを「前の 2 音 → 次の音」の表で覚え、続きを弾く（音楽の行動クローニング）。お手本を増やすと続き方が変わる', tags: ['SOUND'] },
+      ] },
+      { no: 'EXTRA', title: '発展編', items: [
+        { id: '15_webcam_gesture_imitation', title: 'カメラでしぐさをまねる', desc: '明るい点の軌跡をお手本として記録し、動きの素（DMP）で覚えてロボットアームが描く。始点を変えても同じ形。カメラがなければマウス', tags: ['CAMERA'] },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series74/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

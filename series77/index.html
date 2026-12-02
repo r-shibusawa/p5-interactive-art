@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ77 視覚・言語・行動モデル（VLA） ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #7fb2f2;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 77</b> &nbsp;/&nbsp; Vision-Language-Action Models</div>
+      <h1>視覚・言語・行動モデル<br>（VLA）コード集</h1>
+      <p class="lead">カメラで見て、言葉の指示を読んで、腕を動かす。その 3 つを 1 つのモデルでつなぐのが視覚・言語・行動モデル（VLA）です。画像をパッチに、言葉を単語に、動きを整数に、すべてをトークンにして 1 列に並べ、注意のしくみで読み合わせる。対照学習、言葉で指示する方策、行動のトークン化、小さな VLA の学習、技の選び方、考える層と動く層、体のちがうロボットでの共有、サブ目標の書き出し、データを増やしたときの損失、どこまで通用するかの評価、音とカメラまで。どれも本物の VLA をうんと小さくしたおもちゃ版で、本物はずっと大きなモデル・データ・計算を使います。どのスケッチもライブラリなしで本当に計算し、起動時の自己テストで式・有限差分・手計算と照合しています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「VLA の道具」まで</b>全部コピー。まずキャンバスをクリック。音（14）は音量を小さめから、カメラ（15）は許可（なくても合成画像で動く）</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 77: Vision-Language-Action Models — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: 'トークンと注意', items: [
+        { id: '00_vla_overview', title: 'VLA の全体像', desc: '画像のパッチ・指示の単語・腕の状態を 1 列のトークンに並べ、注意の層を通して、最後の行動トークンから腕の動きを取り出す。流れを 1 段ずつ、数の表つきで' },
+        { id: '01_tokenize_words', title: '言葉をトークンに', desc: '自作の 32 語の語彙で、文を最長一致で単語に分けて番号へ。番号を 2 次元のベクトルにして、近くに出る語どうしを近づける学習（スキップグラムのおもちゃ版）' },
+        { id: '02_image_patches', title: '画像をパッチに', desc: '16 × 16 の机の画像を正方形のパッチに切り、掛け算でベクトルに。位置の情報（サイン・コサイン）を足さないと、何もない机のパッチは全部同じになる' },
+        { id: '03_attention', title: '注意のしくみ', desc: 'クエリとキーの内積 → ソフトマックス → 値の重みつき和。2 トークンの手計算、「赤いブロック」が画像のどこを見るかの熱マップ、因果マスクとマルチヘッド' },
+      ] },
+      { no: 'STEP 2', title: '画像と言葉を結ぶ', items: [
+        { id: '04_contrastive_grounding', title: '画像と言葉を同じ空間へ', desc: '合成した机の画像と説明文を同じ長さ 1 のベクトルにして、正しい組を近く、ちがう組を遠くする対照学習（InfoNCE）。文から画像を検索する（CLIP の考え方のおもちゃ版）' },
+        { id: '05_language_conditioned_bc', title: '言葉で指示する方策', desc: '「赤いブロックを左の箱へ」を入力に加えた行動クローニング。指示を変えると同じ場面で別の動き。FiLM と「つなげるだけ」の成功率をくらべる' },
+        { id: '06_action_tokenization', title: '行動をトークンに', desc: '腕の動きの列を整数のトークンにする。時刻ごとの区間分けと、DCT で周波数の成分を少しだけ残す方法の、トークン数と誤差（FAST の考え方のおもちゃ版）' },
+        { id: '07_vla_forward_pass', title: '小さな VLA を動かす', desc: '4 × 4 のマスの机。画像・指示・腕の状態・行動トークンを並べて注意 2 層 → 「どのマスへ動くか」。全部の重みを手書きの逆伝播で学び、指示どおりに運ぶ' },
+      ] },
+      { no: 'STEP 3', title: '計画と分担', items: [
+        { id: '08_skill_selection', title: 'どの技を使うか', desc: '技ごとに「言葉として合っているか」×「今できるか」を掛けて次の技を選ぶ。届かないブロックは先に手前へ押す（SayCan の考え方のおもちゃ版）' },
+        { id: '09_hierarchical_control', title: '考える層と動く層', desc: 'ゆっくり決める上の層と 60 回/秒で動く下の層。流れてくるブロックを箱へ。上の層が遅い・情報が古いと外れ、先回り（予測）で救える' },
+        { id: '10_cross_embodiment', title: '体がちがうロボットで共有', desc: '関節 2 つの腕のお手本だけで学んだ方策を、関節 3 つの腕にも使う。手先の空間で表した方策はヤコビアンでどちらにも移り、関節の空間の方策は移らない' },
+        { id: '11_chain_of_thought_subgoals', title: '途中の考えを書き出す', desc: '長い指示をサブ目標の列に書き出してから 1 つずつ動く方策と、丸ごと渡す方策。作業の長さ 1・2・3 で成功率をくらべる' },
+      ] },
+      { no: 'STEP 4', title: '大きくする・評価する', items: [
+        { id: '12_scaling_curve', title: 'データを増やすと', desc: '同じ方策を 1・2・4・8 倍のデータと 3 つの幅で学習し、テストの損失を両対数グラフへ。だいたい直線、小さいモデルは頭打ち' },
+        { id: '13_generalization_eval', title: '知らない組み合わせ・知らない言葉', desc: '見た指示・見ていない組み合わせ・語順の入れかえ・知らない単語・見たことのない場所の 5 種類で成功率を測り、95% 信頼区間をつける' },
+      ] },
+      { no: 'STEP 5', title: '音・カメラ', items: [
+        { id: '14_spoken_command_tones', title: '音で指示する', desc: 'キーボードで弾いた 3 音のメロディを音程に直して分類し、「指示のトークン」にして腕を動かす。1〜6 で自分の決まりを教えられる', tags: ['SOUND'] },
+      ] },
+      { no: 'EXTRA', title: '発展編', items: [
+        { id: '15_webcam_grounding', title: 'カメラで見て、言葉で指す', desc: 'カメラの画像を 48 枚のパッチに分け、「赤い」「明るい」「左」などの単語のクエリで注意の熱マップを描き、いちばん合う場所を指す', tags: ['CAMERA'] },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series77/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

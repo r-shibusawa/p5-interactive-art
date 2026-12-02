@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ71 フィジカル AI の基礎 ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ff7a2e;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 71</b> &nbsp;/&nbsp; Foundations of Physical AI</div>
+      <h1>フィジカル AI の基礎<br>コード集</h1>
+      <p class="lead">画面の中の AI と、体をもって世界で動く AI は何がちがうのか。知覚 → 判断 → 行動のループ、体のかたちが知能の一部になること、センサのノイズと遅れ、モータの限界、回転の表し方、行動の表し方と命令の回数、座標系、操作データの集め方、成功率の測り方、分布の外での失敗まで。フィジカル AI（シリーズ 71〜80）の土台です。どのスケッチもライブラリなしで物理と学習を本当に計算し、起動時の自己テストで閉じた式や総当たりと照合しています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「フィジカル AI の道具」まで</b>全部コピー。実行したらまずキャンバスをクリック。音（14）は音量を小さめから、カメラ（15）はアドレスバーで許可</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 71: Foundations of Physical AI — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '体をもつ AI', items: [
+        { id: '00_sense_think_act', title: '知覚・判断・行動のループ', desc: '距離センサで壁を見て走る小さなロボット。「見る → 決める → 動く → 世界が変わる」を 1 段ずつ。画像分類とのちがい、目をつぶって同じ行動をくり返すと（開ループ）ぶつかる' },
+        { id: '01_embodiment_passive_walker', title: '体のかたちも知能（受動歩行）', desc: 'モータなしで坂を歩く 2 本脚のコンパス模型。衝突で失うエネルギーと坂で得るエネルギーがつり合う。坂の角度と脚の質量の位置で、歩き続ける・転ぶが決まる' },
+        { id: '02_moravec_paradox', title: '簡単なことほど難しい', desc: '三目並べは先読み（αβ 枝刈り）で一度も負けない。でこぼこの物を押して的に入れるのは、摩擦・接触・見まちがいで何度も失敗する。モラベックのパラドックス' },
+        { id: '03_reality_gap_intro', title: '画面の中と外', desc: '同じ制御則を理想の世界と現実風の世界（ノイズ・遅れ・摩擦とモータのばらつき）で走らせ、成功の割合をくらべる。シリーズ 73 の Sim-to-Real への入口' },
+      ]},
+      { no: 'STEP 2', title: 'センサとモータ', items: [
+        { id: '04_sensor_noise_fusion', title: 'センサは正直でない', desc: 'ずれるジャイロとうるさい加速度計から傾きを推定。そのまま・積分だけ・相補フィルタの 3 本を真の値とくらべ、誤差の大きさで α を選ぶ' },
+        { id: '05_latency_control', title: '遅れは制御の敵', desc: '倒立振子を PD で立てる。センサから命令までの遅れを 0〜150 ms で変えると、ゆれが育って倒れる。遅れごとのゆれの比をシミュレーションで描く' },
+        { id: '06_motor_limits', title: 'モータの限界', desc: '直流モータのトルク–速度の直線、電圧と電流の上限。命令しても出せないトルクは出ない。ギア比で速さと力が入れかわり、重いおもりが上がるかどうかが決まる' },
+        { id: '07_rotation_for_learning', title: '回転をどう表すか', desc: 'オイラー角・軸角・四元数・6D 表現を小さな MLP に回帰させ、角度の誤差をくらべる。値が飛ぶ（不連続な）表し方は、いちばん悪い誤差が大きい' },
+      ]},
+      { no: 'STEP 3', title: '行動の表し方', items: [
+        { id: '08_action_spaces', title: '関節で命令するか、手先で命令するか', desc: '3 リンクのアームで、関節角の変化・手先の変化（ヤコビアンで変換）・目標の位置の 3 つの行動の表し方をくらべる。記録した行動を別の体で再生すると？' },
+        { id: '09_control_frequency', title: '1 秒に何回命令するか', desc: '同じ 8 の字を 5・20・100 Hz の命令で追いかける。回数が少ないと暴れたりがたついたりする。目標を補間して速い下位の制御に渡すとなめらか' },
+        { id: '10_coordinate_frames', title: '座標系の木', desc: '世界・体・カメラ・手先の座標系を同次変換でつなぐ。カメラで見た物を世界の位置に直す。掛ける順番をまちがえると、ちがう場所になる' },
+        { id: '11_teleop_data', title: '人が操作してデータを集める', desc: 'マウスでアームを動かし、ブロックを箱に入れる。1 秒に 10 回、（観測, 行動）の組を記録。データの数・ばらつき・失敗の割合を数える。模倣学習の材料' },
+      ]},
+      { no: 'STEP 4', title: '評価と限界', items: [
+        { id: '12_success_rate_ci', title: '成功率をどう測るか', desc: '10 回中 8 回成功は本当に 80%？ 二項分布のシミュレーションとウィルソンの信頼区間。2 つの方法を見分けるには何回ためすべきか' },
+        { id: '13_generalization_axes', title: 'どこまで一般化するか', desc: '小さなカメラ画像から位置と大きさを答える MLP。位置・大きさ・色・照明を学習の範囲の外へずらすと成功が落ちる表。範囲をひろげて学ぶと？' },
+      ]},
+      { no: 'STEP 5', title: '音・自由制作', items: [
+        { id: '14_proprioception_sound', title: '体の感覚を音で', desc: '重力のある 2 リンクの腕の関節角・速さ・トルクを、音の高さ・大きさ・うなりに。おもりを持つと力の入れぐあいが変わって聞こえる（固有感覚）', tags: ['SOUND'] },
+      ]},
+      { no: 'EXTRA', title: '発展編', items: [
+        { id: '15_webcam_sense_act', title: 'カメラで見て動く', desc: 'カメラ画像のいちばん明るい所（または赤い物）を見つけ、ロボットの首が追う。遅れとノイズを入れると行きすぎたりふるえたりする。カメラがなければマウス', tags: ['CAMERA'] },
+      ]},
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series71/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

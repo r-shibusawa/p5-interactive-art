@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ73 シミュレーションと Sim-to-Real ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffcc28;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 73</b> &nbsp;/&nbsp; Simulation and Sim-to-Real</div>
+      <h1>シミュレーションと<br>Sim-to-Real コード集</h1>
+      <p class="lead">ロボットは現実で何万回も失敗できない。だからシミュレータで学ぶ。固定時間刻みのループ、衝突と撃力、摩擦円錐、関節の制約という物理エンジンの中身から、リアリティギャップ、システム同定、ドメインランダム化、残差の学習、微分できるシミュレータ、並列シミュレーション、進化戦略、カリキュラム、モータのくせ、現実へ移す流れ、音とカメラまで。ここでの「現実」は隠れた本当の値を持つ別のシミュレーションで、どれも本物のシステムをうんと小さくしたおもちゃです。どのスケッチもライブラリなしで本当に計算し、起動時の自己テストで式・有限差分・総当たりと照合しています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「シミュレータの道具」まで</b>全部コピー。まずキャンバスをクリック。音（14）は音量を小さめから、カメラ（15）は許可（なくても合成画像で動く）</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 73: Simulation and Sim-to-Real — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '物理エンジンの中身', items: [
+        { id: '00_timestep_loop', title: 'シミュレータの 1 ステップ', desc: '力を集める → 速度を更新 → 位置を更新、を固定の dt でくり返す。かたいばねで陽的オイラーと半陰的オイラーを並べ、ω·dt > 2 で爆発。コマの時間がばらついても物理は固定の dt' },
+        { id: '01_contact_impulse', title: 'ぶつかる：撃力と逐次撃力法', desc: '円と箱の重なりを見つけて「押すだけ」の撃力を加える。反発係数、めり込みの補正、積んだ箱が崩れずに止まるか、反復回数とウォームスタート' },
+        { id: '02_friction_cone', title: '摩擦円錐', desc: '坂の箱は arctan μ をこえるとすべり出す。接線の力 ≤ μ × 垂直の力、静止摩擦と動摩擦。ロボットの指でつかめる条件 2μF ≥ mg' },
+        { id: '03_joints_ragdoll', title: '関節でつなぐ', desc: '回転関節 =「2 つの点をいつも同じ場所に」という制約。振り子の鎖・2 本足の人形・モータつきの腕。反復回数が少ないと関節が伸びる' },
+      ] },
+      { no: 'STEP 2', title: 'リアリティギャップ', items: [
+        { id: '04_reality_gap', title: 'リアリティギャップ', desc: 'シミュレータでぴったりの投げ方を決めても、「現実」（隠れた空気抵抗・質量、遅れ、ゆらぎを持つ別のシミュレーション）では外れる。ずれの原因を 1 つずつオン・オフ' },
+        { id: '05_system_identification', title: 'システム同定', desc: '「現実」の振り子の記録から質量・長さ・摩擦を最小二乗で推定し、ランダム探索ともくらべる。ノイズとデータの長さで誤差が変わる' },
+        { id: '06_domain_randomization', title: 'ドメインランダム化', desc: '質量・摩擦・遅れをばらばらにした 32 個の世界で箱を押す制御を調整。幅 0 は行き過ぎ、広すぎると平凡。幅と成功率の山なりのグラフ' },
+        { id: '07_residual_learning', title: '残差を学ぶ', desc: 'シミュレータと「現実」の差だけを小さな MLP で学んで足す。「物理 + 残差」と「全部ネット」をくらべ、データが少ないほど物理が効く' },
+      ] },
+      { no: 'STEP 3', title: '学習に使う', items: [
+        { id: '08_differentiable_sim', title: '微分できるシミュレータ', desc: '軌道を双対数で計算し、的とのずれの初速についての勾配で勾配降下。有限差分と一致。床ではね返ると損失の地図に段差ができ、勾配がとぶ' },
+        { id: '09_parallel_envs', title: '並列シミュレーション', desc: '台車の上の振り子を 256 個、型付き配列で同時に進める。世界ごとの種で初期値とランダム化がばらばら。1 秒あたりのステップ数' },
+        { id: '10_evolution_strategy_policy', title: '並列の試行で方策を学ぶ', desc: '線形の方策に雑音を足した 32 通りを並列の世界で試し、長く立った方向へ動かす進化戦略。勾配の式を知らなくても試行の結果だけで学べる' },
+        { id: '11_curriculum', title: 'カリキュラム', desc: '跳んで段に乗る（乗れたら 1 点だけ）。いきなり高い段だと全部 0 点で更新ゼロ。低い段から、成功率がしきい値をこえるたびに上げると登れる' },
+      ] },
+      { no: 'STEP 4', title: '現実へ持っていく', items: [
+        { id: '12_actuator_model', title: 'モータのくせを入れる', desc: '遅れ・最大速度・ギアのすき間・センサの遅れを入れたモータでゲインを調整。くせのない理想のモータで決めると「現実」でふるえる' },
+        { id: '13_sim_to_real_pipeline', title: 'シミュレータから現実へ', desc: '押した記録から質量・摩擦・遅れを同定 → ランダム化しながら調整 → 「現実」へ一発で。同定あり・なし × ランダム化あり・なし の成功率の表' },
+      ] },
+      { no: 'STEP 5', title: '音・自由制作', items: [
+        { id: '14_collision_sound', title: '衝突を音で', desc: '物理エンジンの新しい接触ごとに、撃力 → 音量、大きさ → 音の高さ、材質（木・金属・ゴム）→ 音色。積み木の塔にボールを投げて崩す', tags: ['SOUND'] },
+      ] },
+      { no: 'EXTRA', title: '発展編', items: [
+        { id: '15_webcam_domain_randomization', title: '見た目のランダム化', desc: 'カメラ画像の明るさ・色・ノイズ・ぼかしをランダムに変えた 9 枚。赤い物の検出器のしきい値を、きれいな画像だけ / ランダム化した画像で決めてくらべる', tags: ['CAMERA'] },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series73/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

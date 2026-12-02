@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ79 自動運転 ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #f6c638;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 79</b> &nbsp;/&nbsp; Autonomous Driving</div>
+      <h1>自動運転<br>コード集</h1>
+      <p class="lead">道を見て、まわりの車の動きを予測し、進む道を決めて、ハンドルとアクセルを動かす。自動運転のしくみを、知覚 → 予測 → 計画 → 制御 の順に手で動かして確かめます。自転車モデル、純追従法とスタンレー法、タイヤが滑る動的なモデル、モデル予測制御、カメラとレーダーのカルマンフィルタ、ハンガリー法による追跡、上から見た占有格子、複数の行き先を出す予測器、フレネ座標の候補の道、交差点の状態機械、輪になった道の自然渋滞、光線から直接ハンドルを学ぶエンドツーエンド、そして音の駐車センサとカメラの車線検出まで。どれも本物の自動運転をうんと小さくしたおもちゃ版で、本物はずっと多くのセンサ・データ・計算と安全の検証を使います。どのスケッチもライブラリなしで本当に計算し、起動時の自己テストで式・手計算・総当たりと照合しています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「自動運転の道具」まで</b>全部コピー。まずキャンバスをクリック。音（14）は音量を小さめから、カメラ（15）は許可（なくても合成の道路で動く）</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 79: Autonomous Driving — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '車の動きと追従', items: [
+        { id: '00_bicycle_model', title: '車の動き（自転車モデル）', desc: '前輪の角度と速さから位置と向きがどう変わるか。ハンドルを切ったまま走ると半径 L / tan δ の円。前輪で曲がる車はその場では回れない' },
+        { id: '01_pure_pursuit', title: '純追従法', desc: '先読み距離だけ先の点をねらい、そこを通る円弧になるようにハンドルを切る。先読みが短いとふらつき、長いとカーブの内側を通る' },
+        { id: '02_stanley', title: 'スタンレー法', desc: '前輪から道までの横ずれと向きのずれでハンドルを決める。速いほど穏やかに切る。純追従法と同じコースでくらべる' },
+        { id: '03_dynamic_bicycle', title: 'タイヤが滑る', desc: '線形のタイヤと摩擦円の動的なモデル。同じハンドルでも速いほど大きな円（アンダーステア）。乾いた道・ぬれた道・雪' },
+      ] },
+      { no: 'STEP 2', title: 'まわりを知る', items: [
+        { id: '04_mpc_tracking', title: '先を見て制御する（MPC）', desc: '道の曲がり方を数秒先まで読み、ずれとハンドルの変化の 2 乗の和が最小になるハンドルの列を選ぶ。制限は射影勾配法で守る' },
+        { id: '05_sensor_fusion', title: 'カメラとレーダーを合わせる', desc: '向きが得意なカメラと距離が得意なレーダー。誤差を楕円で表し、カルマンフィルタで合わせるとどちらか 1 つより小さくなる' },
+        { id: '06_multi_object_tracking', title: 'たくさんの車を追う', desc: '1 台ずつカルマンフィルタで追い、測定の割り当てをハンガリー法で決める。最近傍とくらべて、すれ違いで ID が入れかわる回数' },
+        { id: '07_occupancy_prediction', title: '上から見た地図で予測する', desc: '0.5 m の升目ごとに「t 秒後に車がいる確率」。まわりの車の未来を 200 通り引くモンテカルロで、自分の予定の場所の危なさを測る' },
+      ] },
+      { no: 'STEP 3', title: '予測と計画', items: [
+        { id: '08_trajectory_prediction', title: 'まわりの車の行き先', desc: '交差点の車がまっすぐ・左折・右折のどれをするか。等速の予測 1 本と、3 本の軌跡と確率を出す MLP（勝者だけ学ぶ）を minADE でくらべる' },
+        { id: '09_frenet_lattice', title: '候補の道から選ぶ', desc: '道に沿った座標で、5 次・4 次の多項式の候補の動きをたくさん作り、なめらかさと速さの点数で 1 本選んで遅い車を追い越す' },
+        { id: '10_intersection_behavior', title: '交差点のふるまい', desc: '「止まる・ゆずる・進む」の状態機械。横の車が重なる場所にいる時間の窓を計算し、安全の余裕があれば進む' },
+        { id: '11_traffic_idm', title: '渋滞はなぜ起きる', desc: '輪になった道を IDM の車が走ると、事故もないのに渋滞の波ができる。一定の速さで走る自動運転車を混ぜると波が消える' },
+      ] },
+      { no: 'STEP 4', title: 'エンドツーエンド', items: [
+        { id: '12_end_to_end_bc', title: '見たものから直接ハンドルへ', desc: '32 本の光線をそのまま MLP に入れてハンドルを出す。お手本のデータだけで学ぶ方法と DAgger を、横風のある道でくらべる' },
+        { id: '13_modular_vs_end_to_end', title: '部品に分けるか、まとめて学ぶか', desc: '知覚 → 予測 → 計画 → 制御 のモジュール式と、エンドツーエンドを、学習したコースと見たことのないコースでくらべる' },
+      ] },
+      { no: 'STEP 5', title: '音', items: [
+        { id: '14_parking_sensor_sound', title: '駐車センサの音', desc: '後ろの 4 つのセンサで、いちばん近い物までの距離を測り、近いほど「ピッ ピッ」の間隔を短く。音を頼りに枠へバックで入れる', tags: ['SOUND'] },
+      ] },
+      { no: 'EXTRA', title: '発展編', items: [
+        { id: '15_webcam_lane_detection', title: 'カメラで線を見つける', desc: 'カメラ画像のエッジをソーベルで探し、ハフ変換で 2 本の直線を見つけ、そのまん中に沿って小さな車を走らせる', tags: ['CAMERA'] },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series79/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>
