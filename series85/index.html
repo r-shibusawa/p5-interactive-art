@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ85 シェーダーと距離関数 ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffc233;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 85</b> &nbsp;/&nbsp; Shaders and Distance Fields</div>
+      <h1>シェーダーと<br>距離関数 コード集</h1>
+      <p class="lead">GPU では、すべての画素が同時に同じ関数を計算する。ジェネラティブアートのブロックの 5 回目として、「1 つの画素の色を決める関数」＝シェーダーで絵を作ります。uv から色を決めるいちばん小さなシェーダー、形をつくる関数、敷き詰めとハッシュ、GPU のノイズ、2D の符号つき距離関数、形の和・差となめらかな min、くり返しと対称、メタボール、3D のレイマーチング、光と影、AO と霧、無限に続く風景、3D フラクタル、前の画面を使うフィードバック、音とカメラまで。どのスケッチもライブラリなしで GLSL を書き、同じ式を JS でも計算して、起動時の自己テストで閉じた式・総当たり・GPU の読み戻しと照合しています。構成と色はこのシリーズのための自作です。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「シェーダーの道具」まで</b>全部コピー。まずキャンバスをクリック。音（14）は音量を小さめから、カメラ（15）は許可（なくても自作の模様で動く）</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 85: Shaders and Distance Fields — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '画素ごとの関数', items: [
+        { id: '00_pixel_function', title: '画素が自分で色を決める', desc: '画面の位置 uv から色を計算するいちばん小さなシェーダー。円の中と外、時間で動く輪。同じ式を JS で計算した小さな見本と、GPU の答えとの差' },
+        { id: '01_shaping_functions', title: '形をつくる関数', desc: 'step・smoothstep・fract・sin・mix で 0〜1 を形を変えて写す。上半分にグラフ、下半分にその関数で塗った模様' },
+        { id: '02_tiling_patterns', title: '敷き詰めと回転', desc: 'fract で画面をマスに分け、マスの番号からハッシュ関数で回転・鏡・色を変える。1 つの小さな模様から大きな模様' },
+        { id: '03_shader_noise', title: 'GPU でノイズ', desc: 'ハッシュ関数・値ノイズ・fBm・ドメインワープを GLSL で書き、雲や大理石を描く。GPU の値を読み戻して JS の値とくらべる' },
+      ] },
+      { no: 'STEP 2', title: '2D の距離関数', items: [
+        { id: '04_sdf_2d', title: '符号つき距離関数', desc: '円・四角・線分・三角の距離関数を等高線で見る。マウスの点を中心に、半径 = 距離の円を描くと形にちょうど接する' },
+        { id: '05_sdf_boolean_smooth', title: '形を足す・引く', desc: '和 = min、積 = max、差、そしてなめらかに溶け合う smooth min。溶け具合 k を変えて断面のグラフでくらべる' },
+        { id: '06_repetition_symmetry', title: 'くり返しと対称', desc: '座標をくり返す・鏡に映す・n 回の回転対称にたたむ。1 つの形から万華鏡のような模様' },
+        { id: '07_metaballs', title: 'メタボール', desc: '点ごとの影響の和がしきい値を超えるところを塗る。点がくっついたり離れたり。距離関数とのちがい' },
+      ] },
+      { no: 'STEP 3', title: '3D のレイマーチング', items: [
+        { id: '08_sphere_tracing', title: 'レイマーチング', desc: '画素ごとに光線を出し、距離の値だけ進むことをくり返して物体に当てる（スフィアトレーシング）。かかった歩数を色で見る' },
+        { id: '09_lighting_normals', title: '光と影', desc: '距離関数の差で法線を求め、拡散光・鏡面反射・影を計算する。光の向きをマウスで動かす' },
+        { id: '10_ao_fog_materials', title: '空気感と素材', desc: 'アンビエント・オクルージョン、やわらかい影、霧、床の市松模様。それぞれキーでオン・オフしてくらべる' },
+        { id: '11_raymarch_scene', title: '自分の 3D 作品', desc: 'くり返しとなめらかな min を 3D で使い、無限に続く抽象的な風景の中を進む。ドラッグで見回す' },
+      ] },
+      { no: 'STEP 4', title: 'フラクタルとフィードバック', items: [
+        { id: '12_fractal_raymarch', title: '3D フラクタル', desc: '立方体をたたんでくりぬくことをくり返す距離関数で、無限に細かい立体を描く。くり返しの回数と断面' },
+        { id: '13_feedback_buffer', title: '前の画面を使う', desc: 'フレームバッファに前のフレームを残し、少し回して広げ、色を変えて重ねる。マウスで新しい形を描き込む' },
+      ] },
+      { no: 'STEP 5', title: '音・カメラ', items: [
+        { id: '14_shader_sound', title: '音と同期するシェーダー', desc: 'シンセの音の音量と高さを測ってユニフォームに渡し、形と色を動かす。音量は小さめ', tags: ['SOUND'] },
+      ] },
+      { no: 'EXTRA', title: '発展編', items: [
+        { id: '15_webcam_shader', title: 'カメラ映像をシェーダーで', desc: 'カメラの画像をテクスチャにして、波でゆがめる・ポスタリゼーション・距離関数で切り抜く。カメラがなくても自作の模様で動く', tags: ['CAMERA'] },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series85/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

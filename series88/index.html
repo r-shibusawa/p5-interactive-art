@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ88 生成 AI 時代のアート ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffc233;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 88</b> &nbsp;/&nbsp; Art in the Age of Generative AI</div>
+      <h1>生成 AI 時代の<br>アート コード集</h1>
+      <p class="lead">言葉から画像を作る AI のしくみを、10 × 10〜24 × 24 の小さな画像で自分で学習させて確かめ、作品づくり・権利・来歴・人と AI の協働について考えます。ノイズから図形を取り出す拡散モデル、ガイダンス、言葉の条件、画像と言葉を結ぶ対照学習、潜在空間、クロスアテンション、描き直しとインペインティング、LoRA、人と AI の分担、データの偏りと覚えすぎ、見えない透かしと来歴の鎖、ハッシュから作る作品の版、次の音を予測する作曲、カメラ画像の描き直しまで。学習データはどれもスケッチの中で描いた図形だけで、本物の画像や学習済みの重みは使いません。どれも本物の画像生成 AI をうんと小さくしたおもちゃ版で、起動時の自己テストで閉じた式・差分・総当たりと照合しています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「生成 AI の道具」まで</b>全部コピー。まずキャンバスをクリック。学習は動かしながら進む（目安 1 分）。音（14）は音量を小さめから、カメラ（15）は許可（なくてもマウスで動く）</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 88: Art in the Age of Generative AI — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '画像の拡散モデル', items: [
+        { id: '00_ai_art_timeline', title: '年表で見る AI とアート', desc: '規則 → 進化 → GAN → 拡散モデル → 言葉から画像。出来事をクリックすると、しくみの説明と、このブロックのどこで手を動かせるかを表示' },
+        { id: '01_pixel_diffusion', title: '小さな画像の拡散モデル', desc: '12 × 12 の自作の図形で小さなネットを学習し、まっ白なノイズから 40 段かけて図形を取り出す。生成の途中の 10 段を並べる' },
+        { id: '02_class_guidance', title: '「円を描いて」と頼む', desc: '形の種類を条件にして、条件なしの予想と混ぜる（分類器なしガイダンス）。強さ w を上げると、はっきりするが多様性が減る' },
+        { id: '03_text_conditioning', title: '言葉で条件をつける', desc: '「赤い 大きい 円」を単語ベクトルの和にして条件に。学習で見せなかった組み合わせ（青い三角）を作れるかを確かめる' },
+      ] },
+      { no: 'STEP 2', title: '言葉と画像', items: [
+        { id: '04_contrastive_matching', title: '画像と言葉を結ぶ', desc: '画像と説明文をベクトルにし、正しい組だけ近くなるように学習する（CLIP のしくみを小さくしたもの）。言葉から画像を検索' },
+        { id: '05_latent_interpolation', title: '潜在空間を歩く', desc: '小さな VAE で図形を 8 個の数にまとめ、2 つのあいだを直線補間と球面補間で歩く。途中で長さが縮むのはどちら？' },
+        { id: '06_cross_attention', title: 'どの言葉がどこを描くか', desc: '絵の区画と単語のあいだのアテンションの重みを学習する。単語をクリックすると、その単語が注目している区画が光る' },
+        { id: '07_edit_and_inpaint', title: '一部を描き直す', desc: 'ノイズを途中まで足してからもどす描き直し（強さ t）と、マウスで塗ったところだけを描き直すインペインティング' },
+      ] },
+      { no: 'STEP 3', title: '作家の道具にする', items: [
+        { id: '08_lora_finetune', title: '自分の作風を少しだけ足す', desc: 'もとの重みは固定し、小さな差分 B·A（LoRA）だけを 6 枚の新しい例で学習する。全部を学習した場合とくらべる' },
+        { id: '09_human_ai_cocreation', title: '人と AI の分担', desc: 'マウスでざっくり描いた絵を AI が仕上げる。「人が決める割合」で、どこまでを人、どこからを AI が決めるかを変える' },
+        { id: '10_dataset_bias', title: 'データの偏り', desc: '学習データの形の割合を偏らせると、生成も偏る。重みづけで補正すると戻ることを、200 枚の割合のグラフで確かめる' },
+        { id: '11_memorization', title: '覚えすぎ', desc: '学習データが 4 枚だと、生成した絵が学習データのコピーになる。いちばん近い学習画像との距離を、データの数ごとにくらべる' },
+      ] },
+      { no: 'STEP 4', title: '来歴と作品の流通', items: [
+        { id: '12_watermark_provenance', title: '見えない透かしと来歴', desc: '鍵から作った ± の模様を弱く足し、相関で見つける。ノイズや切り抜きへの強さ。編集の履歴をハッシュの鎖にして書きかえを見つける' },
+        { id: '13_hash_editions', title: '種から作品の版を作る', desc: '文字列のハッシュを乱数の種にして、同じ文字列なら必ず同じ作品になる「版」を並べる。特徴の出現割合を数える' },
+      ] },
+      { no: 'STEP 5', title: '音・カメラ', items: [
+        { id: '14_ai_melody', title: '次の音を予測して作曲', desc: '自作のメロディ集で次の音の確率を学習し、温度と上位 k 個の選び方で「冒険度」を変えて鳴らす。音量は小さめ', tags: ['SOUND'] },
+      ] },
+      { no: 'EXTRA', title: '発展編', items: [
+        { id: '15_webcam_img2img', title: 'カメラ画像を描き直す', desc: 'カメラ画像を 12 × 12 に縮め、図形の世界の拡散モデルで描き直す。強さ t を変える。カメラがなくてもマウスで描ける', tags: ['CAMERA'] },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series88/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

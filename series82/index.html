@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ82 ノイズで描く ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #8fbf5a;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 82</b> &nbsp;/&nbsp; Drawing with Noise</div>
+      <h1>ノイズで<br>描く コード集</h1>
+      <p class="lead">でたらめな乱数ではなく「なめらかな乱数」（ノイズ）が、山や雲や木目のような自然らしさを生みます。ジェネラティブアートのブロックの 2 回目として、ノイズを自分で作るところから始めます。格子点の乱数をなめらかにつなぐ値ノイズ、格子点に傾きを置く勾配ノイズ（パーリンノイズのしくみ）、何枚も重ねる fBm。それを高さにして等高線の地形、座標をゆがめて大理石や煙、|n| や 1 − |n| で尾根と質感。向きにして流れ場、回転をとって渦の流れ（カールノイズ）、間隔をそろえた流線、円周の上で読んでループする動き。点の散らばり方（青いノイズ、ポアソンディスク・サンプリング）、少ない色で濃淡を出すディザ、ノイズの「色」（白色・ピンク・ブラウン）、そして音とカメラまで。p5 の noise() も random() も使わず、どれも種つきの乱数からゼロから実装し、起動時の自己テストで格子点の値・範囲・つながり・発散 0・ループのつなぎ目などを確かめています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「ノイズの道具」まで</b>全部コピー。まずキャンバスをクリック。音（14）は音量を小さめから、カメラ（15）は許可（なくてもマウスで動く）</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 82: Drawing with Noise — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: 'なめらかな乱数', items: [
+        { id: '00_white_vs_smooth', title: 'でたらめとなめらか', desc: '同じ 1 本の線を、1 点ごとの乱数（白色雑音）と、格子点の乱数をなめらかにつないだノイズで描きくらべる。つなぎ方（直線・3 次・5 次）を切りかえる' },
+        { id: '01_value_noise', title: '値ノイズ', desc: '2 次元の格子点に乱数を置き、マスの中は 4 すみをなめらかにまぜる。マウスをのせたマスで計算を 1 つずつ見せる。格子が見えてしまう弱点も' },
+        { id: '02_gradient_noise', title: '勾配ノイズ', desc: '格子点に「傾き」を置くノイズ（パーリンノイズのしくみを自作）。値ノイズと並べてくらべ、格子点では値が 0 になることを断面で確かめる' },
+        { id: '03_fbm_octaves', title: '重ねて細かく（fBm）', desc: '周波数を 2 倍・振幅を半分にしながら何枚も重ねる。オクターブ数・ラクナリティ・ゲインを変え、1 枚ずつと合計を並べる' },
+      ] },
+      { no: 'STEP 2', title: '形と質感', items: [
+        { id: '04_noise_landscape', title: '等高線の地形', desc: 'fBm を高さにして、マーチング・スクエアで等高線を引く。高さで色分けし、海面の高さを上げ下げする' },
+        { id: '05_domain_warping', title: '空間をゆがめる', desc: 'ノイズを読む場所そのものを、別のノイズでずらす。ゆがみの強さと回数で、大理石や煙のような模様になる' },
+        { id: '06_ridged_textures', title: '尾根と質感', desc: '|n| の乱流、1 − |n| の尾根、年輪（木目）、縞（大理石）を、同じノイズと小さな関数で作り分ける' },
+      ] },
+      { no: 'STEP 3', title: '流れ', items: [
+        { id: '07_flow_field', title: '流れ場', desc: 'ノイズの値を向きにした矢印の場の上を、たくさんの粒子が流れて線を残す。粒子の数とノイズの細かさを変え、S で保存' },
+        { id: '08_curl_noise', title: '渦の流れ（カールノイズ）', desc: 'ノイズを流れ関数にして回転をとると、湧き出しも吸い込みもない流れになる。ふつうの流れ場と、粒子の固まり方をくらべる' },
+        { id: '09_even_streamlines', title: '間隔をそろえた流線', desc: 'ほかの線に近づいたら止め、横に次の線を置く。等間隔の線で画面がうまり、版画のような絵になる' },
+        { id: '10_loop_noise', title: '最初と最後がつながる動き', desc: '時間を円にして、ノイズを円周の上で読む。周期 T で必ず元にもどるアニメーション。つなぎ目でもとばない' },
+      ] },
+      { no: 'STEP 4', title: '点の散らばり方', items: [
+        { id: '11_blue_noise_poisson', title: '青いノイズ', desc: '一様な乱数の点（固まりやすい）と、ポアソンディスク・サンプリング（どの 2 点も r 以上）をくらべる。近さのヒストグラムと色分け' },
+        { id: '12_dithering', title: '少ない色で濃淡を出す', desc: '自作の絵を、しきい値・ベイヤー行列・フロイド–スタインバーグ誤差拡散で白黒に。平均の明るさが保たれるかを表示' },
+        { id: '13_noise_colors', title: 'ノイズの「色」', desc: '白色・ピンク（1/f）・ブラウン（1/f²）のノイズを、線と模様で並べ、FFT でスペクトルの傾きを計算する' },
+      ] },
+      { no: 'STEP 5', title: '音', items: [
+        { id: '14_noise_sound', title: 'ノイズを聞く', desc: '白色・ピンク・ブラウンのノイズの音と、なめらかなノイズで音の高さをゆらすメロディ。波形とスペクトルを表示。音量は小さめ', tags: ['SOUND'] },
+      ] },
+      { no: 'EXTRA', title: '発展編', items: [
+        { id: '15_webcam_flow', title: 'カメラが流れを変える', desc: 'カメラの明るさの坂を流れ場にまぜ、粒子が顔や手の輪郭に沿って流れる。カメラがないときはマウスが渦の中心', tags: ['CAMERA'] },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series82/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>
