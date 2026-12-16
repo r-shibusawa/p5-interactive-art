@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ94 ヴェイユ表現とテータ対応 ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffc233;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 94</b> &nbsp;/&nbsp; The Weil Representation and Theta Correspondence</div>
+      <h1>ヴェイユ表現と<br>テータ対応 コード集</h1>
+      <p class="lead">テータ関数の対称性はどこから来るのか。「ずらす」と「波をかける」は入れ替えると位相がずれる（ハイゼンベルク群）。この関係を保つ変換の群 SL₂ が関数の空間に作用し（ヴェイユ表現）、その中で互いに交換する 2 つの群の組（双対対）があると、片方の表現がもう片方の表現に対応する。これがテータ対応（テータリフト）です。すべて【古典】（1930〜90 年代の数学）で、有限体 F_p の小さな模型で、行列を全部作って確かめます。テータリフトは AI が発見したものではありません。2026 年 11 月に公開された Alpöge–Claude の証明がこの理論の「塔」を道具として使った、という関係で（シリーズ 95）、このページのスケッチは小さな厳密な例であって、証明そのものではありません。有限の模型が教科書の理想どおりにならない所（自明表現と det の例外など）は、計算結果をそのまま表示しています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「ヴェイユ表現の道具」まで</b>全部コピー。まずキャンバスをクリック。色は複素数の偏角、大きさは絶対値。右下の「自己テスト ✓」が計算の検算</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 94: The Weil Representation and Theta Correspondence — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: 'ずらすことと波をかけること', items: [
+        { id: '00_fourier_four_times', title: 'フーリエ変換は 4 回で元に戻る', desc: '関数にフーリエ変換を 4 回かける。2 回で左右が反転し、4 回で元どおり。エルミート関数は固有関数（固有値 1, −i, −1, i）。描いた関数で確かめる' },
+        { id: '01_shift_and_modulate', title: '入れ替えると位相がずれる', desc: '輪に並んだ p 個の点の上の関数に「ずらす」X と「波をかける」Z。順番を入れ替えると全体が ω = e^(2πi/p) 倍だけずれる：Z X = ω·X Z' },
+        { id: '02_heisenberg_group', title: 'ハイゼンベルク群', desc: 'ω^c·X^a·Z^b の p³ 個の作用素。p × p の位相空間の点を 2 つ選ぶと、掛け算の規則と、交換のずれ（2 点が作る「面積」）が見える' },
+        { id: '03_only_one_way', title: '表現は 1 つしかない', desc: '乱数で基底を取り替えた別の組 X′, Z′ に対し、つなぐ行列を計算で見つける。定数倍を除いてただ 1 つ（ストーン–フォン・ノイマンの定理の有限版）' },
+      ] },
+      { no: 'STEP 2', title: 'ヴェイユ表現', items: [
+        { id: '04_sl2_moves_phase_space', title: 'SL₂ は位相空間を動かす', desc: '行列式 1 の行列で位相空間の点を動かす。T は傾け、S は 90° 回す。「面積」が保たれるので、g ごとに「つなぐ作用素」ω(g) がある' },
+        { id: '05_weil_operators', title: 'ヴェイユ表現の作用素', desc: 'T は二次の位相をかけ、S は定数 × フーリエ変換。S⁴ = 1、(ST)³ = S² を行列で確かめ、関数に作用させる' },
+        { id: '06_gaussian_is_special', title: 'ガウス関数は特別', desc: '回転角を動かして「分数階フーリエ変換」を見る。ガウス関数だけはどの角度でも変わらない。整数点で足すと ϑ になり、その対称性が出る' },
+        { id: '07_sign_problem', title: '符号の問題', desc: '定数を素直に選ぶと ω(g)ω(h) と ω(gh) がずれる。ずれの表（p = 5 では ±1、p = 3, 7 では ±i も）と、ガウス和とルジャンドル記号による直し方' },
+      ] },
+      { no: 'STEP 3', title: '双対対', items: [
+        { id: '08_orthogonal_group_acts', title: 'もう 1 つの群', desc: 'F_p² 上の関数には、円 x² + y² = c を保つ O(2) も作用する。SL₂ の作用と交換することを、3 つの絵と差の数値で確かめる' },
+        { id: '09_howe_duality', title: 'ハウ双対性', desc: '関数の空間を O(2) × SL₂ で分解し、表現どうしを線で結ぶ。ほぼ 1 対 1 だが、自明表現と det に例外が出る（計算結果をそのまま表示）' },
+        { id: '10_theta_kernel', title: 'テータ核でうつす', desc: '両方の群で動く核 Θ(g, h) に O(2) の指標を掛けて平均すると、SL₂ の指標が出る。テータリフトの定義の形を有限の表で' },
+        { id: '11_lift_of_a_character', title: '指標のリフトとテータ級数', desc: '円周の指標 e^(ikφ) のリフト Σ (a + bi)^k q^(a² + b²)。k が 4 の倍数でないと、矢印が輪になって閉じ、リフトは 0 になる' },
+      ] },
+      { no: 'STEP 4', title: '数論へ', items: [
+        { id: '12_cm_curve_and_theta', title: '楕円曲線の点の数とテータ', desc: 'y² = x³ − x の F_p 上の点を数えた a_p が、ガウス整数で作ったテータ級数の係数に一致する（p < 200 の全部の素数で）' },
+        { id: '13_three_squares_and_class_numbers', title: '3 つの平方の和と類数', desc: '球の上の格子点の数 r₃(n) と、二次形式の類数。r₃(n) = 12·H(4n)。原始的な形式だけでは合わない n も表示' },
+        { id: '14_towers', title: 'リフトの塔', desc: '相手の群を 1 段ずつ大きくしていくと、リフトはどこかで初めて現れ、その先は消えない。4 つの塔の「最初に現れる段」の表' },
+      ] },
+      { no: 'STEP 5', title: 'ユニタリ群の小さな例', items: [
+        { id: '15_unitary_pair', title: 'いちばん小さいユニタリの組', desc: 'ノルム 1 の元の群 U(1) の指標でヴェイユ表現を分解する。U(1) × U(1) では相手のいない指標がちょうど 1 つ' },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series94/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

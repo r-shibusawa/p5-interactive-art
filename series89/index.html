@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ89 テンソルとランク ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffc233;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 89</b> &nbsp;/&nbsp; Tensors and Rank</div>
+      <h1>テンソルと<br>ランク コード集</h1>
+      <p class="lead">テンソルは、何方向にも添字をもつ数の表。ランクは、そこに入っている「情報の量」。数の立体を切ることから始めて、ランク 1 の部品、足ごとの線形写像、直和とテンソル積、ワイヤーと共有ラベル、行列の掛け算のテンソルとシュトラッセンの 7 回、境界ランク、切り口のランクによる下界、行列乗算の指数、ヴァンデルモンド行列、テンソルネットワークまでを、正確な整数の計算で確かめます。ブロック「算術テンソル幾何とテータリフト」（89〜95）の最初の回で、内容はほぼすべて【古典】（確立した数学）です。2026 年のプレプリントの【主張】にふれるのは 1 行だけで、査読前であることを明記しています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「テンソルの道具」まで</b>全部コピー。まずキャンバスをクリック。見出しの横の【古典】【主張】【読み】は確かさの段階、右下は自己テストの結果</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 89: Tensors and Rank — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: 'テンソルとは', items: [
+        { id: '00_tensor_as_array', title: 'テンソルは数の立体', desc: '3 × 3 × 3 の数の箱を回して見る。添字の方向（足）を 1 本選んで切ると行列の束になり、3 × 9 の行列に平坦化できる【古典】' },
+        { id: '01_rank_as_information', title: 'ランクは情報の量', desc: '値 y(i) の列にだけ 1 を置いたラベル行列のランク = 異なる値の個数。2 つの関数を組にすると、ランク = 異なる組の数【古典】' },
+        { id: '02_rank_one_pieces', title: 'ランク 1 の部品に分ける', desc: '行列から「列 × 行 ÷ 軸」の部品を 1 つずつ引くと、ランクが 1 ずつ下がる。テンソルの部品は a ⊗ b ⊗ c【古典】' },
+        { id: '03_local_maps', title: '足ごとに線形写像をかける', desc: '1 本の足に行列をかける（制限）。どの切り口のランクも増えない。可逆なら戻せ、つぶれた行列では戻せない【古典】' },
+      ] },
+      { no: 'STEP 2', title: '足し算と掛け算', items: [
+        { id: '04_sum_and_product', title: '直和とテンソル積', desc: '直和でランクは足し算、クロネッカー積で掛け算。log を取ると積が足し算になる（「値段」という考え方の入口）【古典】' },
+        { id: '05_wires_and_shared_labels', title: 'ワイヤーと共有ラベル', desc: '2 本の足が添字を共有するワイヤー、3 本が共有する D(N)、ワイヤーの三角形。カットごとのランクをくらべる【古典】' },
+        { id: '06_matmul_tensor', title: '行列の掛け算はテンソル', desc: 'Σ a_ij·b_jk·c_ki の 8 個の項を、ワイヤーの三角形と 4 × 4 × 4 のテンソル ⟨2,2,2⟩ の 1 のマスで見る【古典】' },
+        { id: '07_strassen_seven', title: 'シュトラッセンの 7 回', desc: '2 × 2 の掛け算を 7 回で行う式を、乱数の整数行列で確かめる。再帰すると n^2.807。実際に回数を数える【古典】' },
+      ] },
+      { no: 'STEP 3', title: '近似と下界', items: [
+        { id: '08_border_rank', title: '極限で近づく', desc: 'ランク 3 の W テンソルが、ランク 2 のテンソルの極限になる。誤差は ε で小さく、係数は 1/ε で大きくなる【古典】' },
+        { id: '09_flattenings', title: '切り口のランクは下界', desc: '平坦化のランク ≤ テンソルのランク。⟨2,2,2⟩ は切り口 4、本当のランク 7。F_2 の 256 個を総当たりで数える【古典】' },
+        { id: '10_asymptotic_rank', title: 'たくさんのコピー', desc: 'k 個積んだテンソルのランクの上界 7^k と下界 4^k。行列乗算の指数 ω の上界の歴史の階段【古典】。ω = 9/4 の【主張】は 1 行だけ' },
+        { id: '11_spectral_points', title: 'テンソルを測るものさし', desc: '制限で増えず、積で掛け算、直和で足し算になる関数（スペクトル点）。切り口のランク 3 本で 2 つのテンソルをくらべる【古典】' },
+      ] },
+      { no: 'STEP 4', title: 'ラベルと多項式', items: [
+        { id: '12_vandermonde_labels', title: 'ラベルと累乗', desc: 'ヴァンデルモンド行列の行列式 = 差の積。ラグランジュ補間という可逆な列変換で、累乗の行がラベルの行に変わる【古典】' },
+        { id: '13_appending_a_label', title: 'ラベルを足すとランクは増えるか', desc: 'すでに持っているラベルが y を決めるなら増えず、決めないなら q 倍。全数で数える【古典】（例は Eto の解説の表を再計算【読み】）' },
+      ] },
+      { no: 'STEP 5', title: 'つなぐ・描く', items: [
+        { id: '14_tensor_network', title: 'テンソルネットワークを描く', desc: '点（テンソル）と線（共有する添字）を自分でつなぎ、縮約した結果の大きさと掛け算の回数を表示する【古典】' },
+        { id: '15_low_rank_picture', title: 'ランクで絵を描く', desc: 'マウスで描いた 32 × 32 の絵を、ランク k の行列で近似する。k を上げると絵が戻る。S で保存【古典】', tags: ['ART'] },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series89/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ95 二つの証明を読みくらべる ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffc233;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 95</b> &nbsp;/&nbsp; Reading Two Proofs Side by Side</div>
+      <h1>二つの証明を<br>読みくらべる コード集</h1>
+      <p class="lead">2026 年の終わりに公開された、AI を使った 2 つの証明──テータの塔の証明（Alpöge–Claude、11 月 20 日）とテンソルの証明（OpenAI、12 月 11–12 日公開）──を、部品ごとの小さな計算で読みくらべます。階乗の割り切れ、対数の分母、虚数乗法の曲線、グラム行列式、射影の分母、クロネッカーの極限公式、共通の不等式の型、形式的証明の 3 つの問い。内容は【古典】【主張】【読み】の 3 つの札で区別します。この教材は 2026-12-16 に読んだ資料をもとに書いたもので、原稿はどれも査読前です。スケッチは証明の部品のいちばん小さい例で、証明そのものではありません。どちらが優れているかは述べません。起動時の自己テストは、スケッチの中の計算だけを確かめています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「読みくらべの道具」まで</b>全部コピー。まずキャンバスをクリック。画面の上の【古典】【主張】【読み】の札と、右下の自己テストを見る</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 95: Reading Two Proofs Side by Side — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '何が公開されたか', items: [
+        { id: '00_timeline_and_status', title: '年表と検証の状況', desc: '2026 年 10 月〜12 月の出来事。クリックすると「何が主張されたか」「だれが何を確認したと報告しているか」「何がまだか」を 3 段で表示（2026-12-16 時点）' },
+        { id: '01_three_needs', title: '3 つの必要', desc: '割り切れ・増幅・費用の管理。m ×（余り）≤ 予算。費用が m² で増えると m ≈ √x で止まり、余りは平方根の大きさになる（【読み】型の模型）' },
+      ] },
+      { no: 'STEP 2', title: 'テータの塔の証明の部品', items: [
+        { id: '02_legendre_formula', title: '階乗は素数で何回割れるか', desc: 'v_p(a!) = Σ ⌊a/p^e⌋ の階段。e が奇数の項だけ足すと傾きは γ_p = p/(p² − 1)。a と p を動かして階段と傾きをくらべる' },
+        { id: '03_formal_group_logs', title: '対数の分母', desc: '高さ 1 と高さ 2 の対数の分母。逆の級数を正確に計算し、a! × 係数 に p が何回残るかをくらべる。高さ 1 は 0、高さ 2 は γ_p·(a − 1)' },
+        { id: '04_inert_primes_and_cm', title: '虚数乗法と「そのままの素数」', desc: 'y² = x³ − x の点を F_p の上で全部数える。p ≡ 3 (mod 4) では点の数がちょうど p + 1。p ごとの a_p とハッセの評価' },
+        { id: '05_three_rates', title: '3 つの割り切れの速さ', desc: 'ヴァンデルモンド 1/p、ドゥワーク d_p、テータの微分 γ_p。p ごとの値と、X までの和をくらべる。1 次の項は同じ' },
+        { id: '06_gram_determinant', title: 'グラム行列式', desc: '格子の上のベクトルをドラッグ。内積の表の行列式は、独立なら 1 以上の整数、従属なら 0（0 でない整数は 1 以上）' },
+        { id: '07_projection_denominators', title: '射影すると分母が出る', desc: '整数のベクトルを直線や平面に射影すると分数になる。分母はグラム行列式を割り切る。「費用の管理」が必要になるしくみの模型' },
+        { id: '08_kronecker_limit', title: 'クロネッカーの極限公式', desc: '格子 Z + Zτ の和の定数項を、和を分ける方法と η の公式の 2 通りで計算して数値でくらべる。τ をドラッグ' },
+      ] },
+      { no: 'STEP 3', title: '共通の型', items: [
+        { id: '09_common_scheme', title: '共通の型', desc: '(PF)・(Div)・(Ht) から κ(mε − c) ≤ E。メルテンスの場合とボンビエリの場合に実際の数を入れて確かめる' },
+        { id: '10_two_regimes', title: '2 つの使い方', desc: '「消えないこと」を不等式の中で使うか、別の下界として使うか。負荷は e^(1 − ϱ) 以下になるが 0 とは言えない' },
+        { id: '11_quadratic_costs', title: '3 つの「2 乗の費用」', desc: '利得は m、費用は m²、予算は 1 次。曲線・テータの塔・テンソルの 3 つを同じ形のグラフで。似ているのは型であって議論ではない' },
+        { id: '12_where_the_depth_sits', title: 'どこが難しいか', desc: '1 つの量を上下からはさむ図。深い数論がある側が 2 つの証明で逆。部品をクリックすると対応するスケッチ（89〜95）が出る' },
+      ] },
+      { no: 'STEP 4', title: '検証を考える', items: [
+        { id: '13_three_questions', title: '形式的証明の 3 つの問い', desc: '受理されるか、型は同じか、問題文は意味どおりか。「条件をみたす f すべてについて」が空虚な真になる例を 27 個の関数で確かめる' },
+        { id: '14_reading_a_claim', title: '主張を読む練習', desc: '10 個の短い文を【古典】【主張】【読み】に分ける練習。答えと「確認済みのこと・まだのこと」を見る' },
+      ] },
+      { no: 'STEP 5', title: '自分で確かめる', items: [
+        { id: '15_check_it_yourself', title: '自分の手で確かめる', desc: 'ブロックに出てきた 6 つの小さな恒等式に、自分で数を入れて両辺を計算させる。合うと模様が増えていく', tags: ['ART'] },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series95/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

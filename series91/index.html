@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ91 算術テンソル幾何 ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffc233;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 91</b> &nbsp;/&nbsp; Arithmetic Tensor Geometry</div>
+      <h1>算術テンソル<br>幾何 コード集</h1>
+      <p class="lead">前回の「値段」は素数を知らない。ここで素数 p ごとの測り方を足します。p 進の大きさ、積公式、チェビシェフの原理、スミス標準形と「成分には見えない割り切れ方」、p を法としたランク、そして 2026 年 12 月のプレプリントで主張されている「テンソルの積公式」の台帳を、小さな整数行列のぴったりの計算で確かめます。どのスケッチも小さな例の計算で、証明そのものを確かめるものではありません。もとの原稿は査読前で、一般の枠組みは Lean の検証範囲に含まれていません。確かさの段は【古典】（教科書の数学）・【主張】（2026 年のプレプリント）・【読み】（Eto の解説による読み方）のラベルで示し、起動時の自己テストで閉じた式・総当たり・別の方法の計算と照合しています（2026 年 12 月 16 日に読んだ資料による）。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「台帳の道具」まで</b>全部コピー。まずキャンバスをクリック。log は自然対数、整数の計算は BigInt でぴったり。【古典】【主張】【読み】のラベルに注目</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 91: Arithmetic Tensor Geometry — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '素数ごとの大きさ', items: [
+        { id: '00_p_adic_size', title: 'p 進の大きさ', desc: '【古典】p でたくさん割れる数ほど「小さい」。整数を p 進の距離で並べた木（p = 2, 3, 5）と、ふつうの数直線をくらべる' },
+        { id: '01_product_formula', title: '積公式', desc: '【古典】|x| × Π |x|_p = 1。打った整数や分数で、素数ごとの割れ方の合計とふつうの大きさを 2 本の棒で確かめる' },
+        { id: '02_chebyshev_principle', title: 'チェビシェフの原理', desc: '【古典】C(2N, N) は N と 2N のあいだの素数全部で割れ、4^N 以下。割れ方が先に分かる整数の大きさで、素数の和を抑える' },
+        { id: '03_places_of_q', title: '有理数の「場所」', desc: '【古典】1 つの数を ∞ と各素数で測って並べる。p をかけると場所 p が下がり、場所 ∞ が同じだけ上がる' },
+      ] },
+      { no: 'STEP 2', title: '行列の隠れた割り切れ方', items: [
+        { id: '04_smith_normal_form', title: 'スミス標準形', desc: '【古典】整数の逆をもつ行・列の操作だけで対角形にする過程を 1 手ずつ。対角に単因子 d_1 | d_2 | … が並ぶ' },
+        { id: '05_hidden_divisibility', title: '成分には見えない p', desc: '【古典】【主張】【読み】成分がどれも p で割れない行列 U が diag(1, p) になる。隠れていたのは、点の並び方' },
+        { id: '06_rank_mod_p', title: 'p を法としたランク', desc: '【古典】行列を p で割った余りで見ると、ランクが下がることがある。下がる素数を表にして、単因子とくらべる' },
+        { id: '07_local_measure', title: 'p での測り方 P', desc: '【主張】【読み】P = log Σ p^(−a_i)。節約 H − P を「全成分が割れる分」と「隠れた分」に分ける（値が決まる場合だけ）' },
+      ] },
+      { no: 'STEP 3', title: '台帳', items: [
+        { id: '08_tensor_ledger', title: 'テンソルの台帳', desc: '【主張】【古典】【読み】全部の素数での節約 ≤ ふつうの大きさ。行列を編集して棒をくらべる。数なら等号で、積公式になる' },
+        { id: '09_residue_measure', title: '足を縮めると mod p だけが残る', desc: '【主張】【読み】足の距離 a を 0 に近づけると、P_a / a が log(p を法としたランク) = J に近づく' },
+        { id: '10_two_errors', title: '2 種類の誤差', desc: '【古典】【主張】小さい誤差だけでも、2^q で割れる誤差だけでもランクは下がらない。両方ならどうなるかを、単位行列で実験' },
+        { id: '11_heights', title: '高さ', desc: '【古典】【読み】点の複雑さを全部の場所で測って足す。全体を c 倍しても変わらず、0 以上' },
+      ] },
+      { no: 'STEP 4', title: '全部の素数で同時に', items: [
+        { id: '12_pressure', title: '次数の配り方と圧力', desc: '【主張】【読み】N 個のコピーに次数を配る。1 個あたりの値の最大が R(a) に近づく。傾き = 1 個あたりの次数' },
+        { id: '13_vandermonde_all_primes', title: '1 つの行列式で全部の素数', desc: '【古典】【読み】ヴァンデルモンド行列の列を素数ごとに取りかえると p^k で割れる。大きさの見積もりは 1 回だけ' },
+        { id: '14_gaussian_integers', title: '数の世界を広げる：ガウス整数', desc: '【古典】素数が「分かれる・そのまま・重なる」。広げた世界でも、割れ方の合計 = 大きさの台帳が成り立つ' },
+      ] },
+      { no: 'STEP 5', title: '地図', items: [
+        { id: '15_layers_of_the_theory', title: '理論の地層', desc: '【読み】古典から 2026 年の主張までを層の図に。各層の確かさの段、Lean について報告されていること、小さな計算例' },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series91/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

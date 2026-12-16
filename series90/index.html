@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ90 置かれたテンソルの幾何 ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffc233;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 90</b> &nbsp;/&nbsp; Geometry of Placed Tensors</div>
+      <h1>置かれたテンソルの<br>幾何 コード集</h1>
+      <p class="lead">テンソルの足（添字）を平面の点に置くと、「一緒に持っている情報」と「離れて持っている情報」が区別できます。2026 年 11 月に公開されたプレプリントの枠組みを、小さな正確な計算で確かめます。ワイヤーの値段は長さ、共有ラベルの値段は凸包の周の半分（平均幅）、直和の「やわらかい最大」、コピーの値段と支持関数、ガウス幅、カットとランク、正三角形の温度、行列の積の下界まで。画面では【古典】（確立した数学）、【主張】（査読前のプレプリントの主張）、【読み】（解説による読み方）を札で区別します。スケッチが計算するのは値が決まってしまう小さな場合だけで、証明そのものではありません。2026-12-16 に書いた教材で、その後、状況が変わっている可能性があります。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「置かれたテンソルの道具」まで</b>全部コピー。まずキャンバスをクリック。対数はことわりがなければ自然対数。右下の「自己テスト ✓」が計算の照合の目印</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 88: Geometry of Placed Tensors — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '足を置く', items: [
+        { id: '00_placing_legs', title: '足を平面に置く', desc: 'テンソルの 3 本の足をドラッグして置く。同じ点に重ねると 1 つにまとまり、線形写像は点ごとに 1 つ。値段が決まる場合だけ数を出す' },
+        { id: '01_wire_costs_length', title: 'ワイヤーの値段は長さ', desc: '2 点に足を置いたランク r の行列の値段は 距離 × log r。点を動かす・ランクを変える。全体を t 倍に広げると値段も t 倍' },
+        { id: '02_half_perimeter', title: '共有ラベルの値段', desc: 'N 値のラベルを点の集合 S で共有すると W(S) × log N。W(S) は凸包の周の半分。凸包の中の点は無料' },
+        { id: '03_mean_width', title: '平均幅という見方', desc: '図形をいろいろな方向に射影した幅を測る。(π/2) × 幅の平均 = 周の半分（コーシーの公式）' },
+      ] },
+      { no: 'STEP 2', title: '3 点で共有する', items: [
+        { id: '04_shared_bit_triangle', title: '1 ビットを 3 人で共有', desc: '3 頂点が同じラベルを持つ（周の半分）場合と、3 辺が別々のラベルを運ぶ（周）場合。正三角形なら 3/2 と 3' },
+        { id: '05_soft_maximum', title: '直和は「やわらかい最大」', desc: '直和の値段は W·log Σ exp(H_j / W)。広がり W が温度。W → 0 で最大、W が大きいと W·log(個数) + 平均' },
+        { id: '06_copy_cost', title: 'コピーの値段', desc: 'ラベルを新しい点にコピーする値段の上界で平面を色分け。凸包の中なら無料。等高線は楕円の一部' },
+        { id: '07_support_function', title: '方向ごとに数える', desc: '支持関数の極グラフ。新しい点が凸包からはみ出す分を全方向で足すと、周の半分の増え方になる' },
+      ] },
+      { no: 'STEP 3', title: '一緒か、別々か', items: [
+        { id: '08_together_or_apart', title: '一緒に持つ・別々に持つ', desc: '2 つのビットを 1 点にまとめれば和は無料、別々の点にあると無料ではできない。値段 2·log 2 と (1 + 1/√2)·log 2' },
+        { id: '09_reads_and_profiles', title: '分けて持った情報を読む', desc: '2 本の線分の支持関数の小さいほうを全方向で積分。直角なら 1 − 1/√2、反対向きなら 0。線分の向きをドラッグ' },
+        { id: '10_gaussian_width', title: '乱数で幅を測る', desc: 'W(S) = √(2π) × E[max ⟨g, x⟩]。正規乱数のサンプルを増やすと周の半分に近づく。頂点が選ばれる割合は外角で決まる' },
+        { id: '11_cuts_and_ranks', title: 'カットで長さを測る', desc: '直線で切ったランクを数えると長さが出る。でもランクの幾何平均は直和で足し算にならない（正方形の例：√2, √2, 3）' },
+      ] },
+      { no: 'STEP 4', title: '温度は決まっている', items: [
+        { id: '12_temperature_bounds', title: '正三角形の温度', desc: '3 頂点で共有するラベルの温度は、古典的な事実から 1.0686 以上 3/2 以下。直径 1 ではありえない。数直線で候補をくらべる' },
+        { id: '13_matmul_lower_bound', title: '値段から下界', desc: '行列の積は 3 辺のワイヤーの積。R 回の掛け算でできるなら R ≥ s²。当たり前の下界が幾何から出てくる' },
+        { id: '14_sharing_vs_wiring', title: '共有と配線のちがい', desc: '周の半分 ≤ シュタイナー木 ≤ 最小全域木。正三角形で 1.5 < √3 < 2。点を動かして 3 つをくらべる' },
+      ] },
+      { no: 'STEP 5', title: '描く', items: [
+        { id: '15_hull_garden', title: '値段の庭', desc: '種から生まれた点の群れごとに共有ラベルを置き、凸包の層と値段を色と線で描く作品。クリックで点を足す、N で新しい種', tags: ['ART'] },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series90/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

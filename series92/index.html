@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ92 素数を数える証明の骨組み ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #f6d65c;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 92</b> &nbsp;/&nbsp; Anatomy of a Prime-Counting Proof</div>
+      <h1>素数を数える<br>証明の骨組み コード集</h1>
+      <p class="lead">「算術テンソル幾何とテータリフト」ブロック（89〜95）の 4 回目。2026 年 12 月に公開された OpenAI の原稿「デデキント・ゼータ関数の拡張リーマン予想」が、どんな部品をどう組み合わせているかを、部品ごとの小さな正確な計算で見ます。骨組みは、有限体上の曲線の点を数えるステパノフ–ボンビエリの方法：「割り切れる」「重複度をかせぐ」「大きさで支払う」「消えないことを示す」。ゼータ関数のゼロ点と素数の階段、曲線の点の数、フロベニウス、ドゥワークの級数、畳み込みと分け方、桁と 2 つの素数、凸包の幅と利得、1/2 の出どころ、両側からのはさみうちまで。<b>証明そのものは再現しません</b>。どの文にも【古典】【主張】【読み】の段をつけ、起動時の自己テストは古典の事実と自分で計算した値だけを照合します。原稿は査読を経ておらず、この教材は 2026-12-16 に読んだ資料によります。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「証明の骨組みの道具」まで</b>全部コピー。まずキャンバスをクリック。右上の【古典】【主張】【読み】で確かさの段を確かめる</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 92: Anatomy of a Prime-Counting Proof — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '素数とゼロ点', items: [
+        { id: '00_primes_and_zeros', title: '素数の階段とゼロ点の波', desc: '【古典】ψ(x) の階段に、ゼータ関数のゼロ点ごとの波を K 組足して近づける（リーマンの明示公式）。ゼロ点はスケッチの中で計算する' },
+        { id: '01_zero_off_the_line', title: 'もしゼロ点が線から外れていたら', desc: '【古典】実部 β の「にせのゼロ点」の波を足すと、誤差が x^β の大きさで伸びる。β = 1/2 とくらべる仮想実験' },
+        { id: '02_weighted_window', title: '窓の中の素数を重みつきで足す', desc: '和 ≈ log q は【古典】／使い方は【主張】。重み d_p·log p を窓 (X/s, qX/s] で足すと、q 進法の 1 桁の大きさ log q になる' },
+      ] },
+      { no: 'STEP 2', title: '曲線の点を数える（お手本）', items: [
+        { id: '03_points_on_curves', title: '有限体上の曲線の点の数', desc: '【古典】y² = x³ + ax + b の F_p の点を全部数える。p + 1 からのずれは 2√p 以下（ハッセ 1933、ヴェイユ 1948）' },
+        { id: '04_frobenius', title: 'フロベニウス', desc: '【古典】素数 p では x^p = x、(a + b)^p = a^p + b^p。パスカルの三角形 mod n と、素数でない n での失敗' },
+        { id: '05_zeros_versus_poles', title: 'ゼロ点は極より多くない', desc: '【古典】r·(N − 1) ≤ a·r + b·Q から N ≤ Q + (2g + 1)√Q（ステパノフ 1969、ボンビエリ 1973 の勘定）。F_(p²) の総当たりとくらべる' },
+      ] },
+      { no: 'STEP 3', title: '素数での「割り切れ」を作る', items: [
+        { id: '06_power_is_not_enough', title: '累乗では得をしない', desc: '計算【古典】／位置づけ【読み】。n → n^m で割り切れ方も大きさも m 倍。台帳の比は変わらない' },
+        { id: '07_dwork_series', title: 'ドゥワークの級数', desc: '計算【古典】／使い方【主張】。exp(π(Z − Z^p)) の k 次の係数の付値は k·(p − 1)/p² 以上。BigInt の分数で正確に' },
+        { id: '08_tags_and_splittings', title: '畳み込みの付値と「分け方」', desc: '計算【古典】／例【読み】／タグの模型【主張】。傾きで分け方を選ぶと、g を 3 つかけて 1 + p³X³ + X⁶ になる' },
+        { id: '09_digits_and_two_primes', title: '桁と 2 つの素数', desc: '合同式【古典】／役割【主張】。m = q^u なら b^m ≡ b（mod q）。出力 y = Y0 + q^m·Y1 の「ふつうの桁」と「余分な桁」' },
+      ] },
+      { no: 'STEP 4', title: '利得を作る幾何', items: [
+        { id: '10_free_copy_no_gain', title: '重複度だけでは利得ゼロ', desc: '幅【古典】／e(T) とこの例【主張】。線分 OD の内側へのコピーは無料で、超過 e(T) = 0。値段の等しい場所はだ円' },
+        { id: '11_aperture_gain', title: '細い三角形とのぞき窓', desc: '幅【古典】／構成の中心【主張】。細い三角形 K にコピー vD を足すと、幅は v·Δ 以上ふえる（Δ ≈ 0.0271 を自分で積分）' },
+        { id: '12_reflection_pages', title: '鏡の向こうのコピー', desc: '幅【古典】／鏡のふるまい【主張】。W({O, V, V′}) − W({O, V}) = |V の高さ|。2 枚のページを開く図' },
+        { id: '13_angular_clock', title: '方向で刻む時計', desc: 'ベクトル【古典】／使い方【主張】。時刻 t = s/r は、横向きの歩みを足すと s(Q)/r だけ進む' },
+      ] },
+      { no: 'STEP 5', title: 'つり合い', items: [
+        { id: '14_where_one_half_comes_from', title: '1/2 はどこから来るか', desc: '【読み】利得は m、費用は m²、予算は X。2 つの不等式を両方みたす指数があるのは β > 1/2 のときだけ' },
+        { id: '15_two_sided_ledger', title: '両側からはさむ', desc: '【主張】＋【読み】同じ量 e(T) を上からと下から評価する筋書きを台帳の棒で。右に検証の状況（2026-12-16 時点）' },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series92/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>
