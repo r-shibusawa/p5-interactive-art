@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ99 脳をはかる ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffc233;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 99</b> &nbsp;/&nbsp; Measuring the Brain</div>
+      <h1>脳を<br>はかる コード集</h1>
+      <p class="lead">頭の外から脳の活動をはかる 3 つの方法 ― 脳波（電気）、fNIRS（光）、fMRI（磁気共鳴）― の信号がどうできて、どう処理するかを確かめます。5 つのリズム、電流の向きと頭皮の電位、基準電極、まばたきの混入、帯域パワー、α の変化、加算平均、点滅への引きこみ、位相のそろい方、独立成分分析、逆問題、睡眠段階の模型、2 つの波長の光、遅れて来る血流の信号、音で返す模型、頭皮マップまで。信号はどれもスケッチの中で式と種つきの乱数から合成したもので、本物の脳波や患者のデータは使いません。どれも学習用のおもちゃで、診断や健康の判断には使えません。起動時の自己テストで、閉じた式・保存則・統計の性質と照合しています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「脳をはかる道具」まで</b>全部コピー。まずキャンバスをクリック。信号はすべて合成で、学習用（診断には使えません）。音（14）は音量を小さめから</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 99: Measuring the Brain — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '脳波の成り立ち', items: [
+        { id: '00_brain_rhythms', title: '脳波のリズム', desc: 'δ・θ・α・β・γ の 5 つのリズムを合成して、混ぜる量を変える。波形とパワースペクトルを並べて、どの速さが強いかを見る' },
+        { id: '01_dipole_to_scalp', title: '電流の向きと頭皮の電位', desc: '脳の中の小さな電流（双極子）が、頭の表面にプラスとマイナスの山をつくる。位置と向きを動かすと、深いほど広く・弱く見える' },
+        { id: '02_reference_and_montage', title: '基準電極の選び方', desc: '同じ脳波でも、耳の基準・となりとの差（双極）・全体の平均（平均基準）で波形が変わる。国際 10–20 法の電極の名前つき' },
+        { id: '03_blink_artifact', title: 'まばたきの混入', desc: 'まばたき（眼電図）は脳波より 1 桁大きい。眼の近くの電極の信号を使って、回帰で引き算する。引く前後を重ねてくらべる' },
+      ] },
+      { no: 'STEP 2', title: 'リズムを読む', items: [
+        { id: '04_band_power', title: '帯域パワー', desc: '約 2 秒の区間ごとに α・β などの強さを数字にして、時間の棒グラフに。帯域の合計は全体のパワーと一致する' },
+        { id: '05_alpha_blocking', title: '目を開けると α が弱まる', desc: 'スペースで目を開閉すると、後頭部の α の強さが変わる模型（α は消えるのではなく弱まる）。α パワーの時間変化を前頭部とくらべる' },
+        { id: '06_event_related_potential', title: '事象関連電位', desc: 'まれな刺激の約 300 ms あとの小さな山（P300 の模型）は 1 回では見えない。N 回の加算平均で見えてくる。ノイズは 1/√N' },
+        { id: '07_ssvep', title: '点滅に引きこまれる脳波', desc: '4 つの周波数のどれを見ているかを、sin・cos への当てはめで当てる（SSVEP の模型）。はかる長さと正確さの取り引き。画面は点滅しない' },
+      ] },
+      { no: 'STEP 3', title: '分ける・さかのぼる', items: [
+        { id: '08_phase_synchrony', title: '位相のそろい方', desc: '2 つの電極の位相差がどれだけ一定か（位相同期指数 PLV）とコヒーレンス。結合の強さとおくれを変えて、円の上の矢印で見る' },
+        { id: '09_ica_unmixing', title: '混ざった信号を分ける', desc: '脳波・まばたき・筋電が混ざった 3 つの電極の信号を、独立成分分析（FastICA）で分ける。相関の表で確かめる。順番と符号は決まらない' },
+        { id: '10_inverse_problem', title: '逆問題はむずかしい', desc: '頭皮の電位から源をさがす。まったくちがう 3 つの源の組が同じ電位をつくる。最小ノルム解は 1 つの選び方にすぎない' },
+        { id: '11_sleep_stages', title: '睡眠段階の模型', desc: '合成した一晩の模型。δ・α・紡錘波・眼の動き・筋電の特徴と簡単な規則で段階を付け、ヒプノグラムにして正解とくらべる' },
+      ] },
+      { no: 'STEP 4', title: '光と磁気でみる', items: [
+        { id: '12_fnirs_two_wavelengths', title: '光で血の色を読む（fNIRS）', desc: '2 つの波長の光の弱まり方から、酸素化・脱酸素化ヘモグロビンの変化を連立方程式で解く。波長の選び方でノイズが変わる' },
+        { id: '13_bold_response', title: '遅れて来る血流の信号', desc: '活動のあと約 5 秒おくれて山になる血流の信号（BOLD）。ブロックと応答関数のたたみこみを作り、回帰で「活動の強さ」を推定' },
+      ] },
+      { no: 'STEP 5', title: '音・図', items: [
+        { id: '14_neurofeedback_tone', title: 'リズムを音で返す', desc: 'α の強さを音の高さや大きさで返す（ニューロフィードバックの模型）。マウスの高さが「リラックスの度合い」の代わり。音量は小さめ', tags: ['SOUND'] },
+        { id: '15_scalp_map', title: '頭皮マップを描く', desc: '電極の値を頭の図の上になめらかに補間して色で描く。本当の電位と並べると、電極のあいだの値は「推測」だとわかる。S で保存' },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series99/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ101 感覚の情報処理 ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffc233;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 101</b> &nbsp;/&nbsp; Sensory Information Processing</div>
+      <h1>感覚の<br>情報処理 コード集</h1>
+      <p class="lead">光・音・力・回転が、受容器でどう神経の信号に変わり、最初の数段でどう加工されるか。感覚を「センサと前処理」として、工学の目で見ていきます。頭打ちになる応答、順応、受容野、側抑制から始めて、眼の光学、視細胞の並び、3 種類の錐体、中心と周辺、向きに応える細胞、蝸牛の場所の地図、位相固定、左右の耳による音源定位、触覚の 4 種類のセンサ、半規管、サッカード、2 つの感覚の統合まで。刺激も応答もスケッチの中で式と種つきの乱数から作ったもので、人の記録は使いません。どれも学習用のおもちゃで、診断や健康の判断には使えません。起動時の自己テストで、閉じた式・統計の性質と照合しています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「感覚の道具」まで</b>全部コピー。まずキャンバスをクリック。信号はすべて合成で、学習用（診断には使えません）。音（09・11）は音量を小さめから</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 101: Sensory Information Processing — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '受容器の共通のしくみ', items: [
+        { id: '00_transduction', title: '刺激を電気に変える', desc: '刺激の強さを受容器電位に、さらにスパイクの速さに変える。頭打ちになる曲線で、広い範囲の強さをせまい範囲の信号に収める' },
+        { id: '01_adaptation', title: '順応', desc: '同じ刺激がつづくと応答は弱まる。強さを伝えつづける型と、変化だけを伝える型を、同じ刺激でくらべる' },
+        { id: '02_receptive_field', title: '受容野と細かさ', desc: '皮膚のセンサの受けもつ範囲（受容野）が大きくまばらだと、2 点が 1 点に感じられる。指先と腕をくらべる' },
+        { id: '03_lateral_inhibition', title: '側抑制', desc: 'となりどうしが抑え合うと、明るさの境目が強調される（マッハの帯）。抑制の強さと広がりを変える' },
+      ] },
+      { no: 'STEP 2', title: '見る', items: [
+        { id: '04_eye_optics', title: '眼の光学', desc: '水晶体の強さを変えて、遠く・近くの像を網膜に結ぶ。眼が長いとき（近視の模型）と補正レンズも光線で見る' },
+        { id: '05_photoreceptor_mosaic', title: '視細胞の並び', desc: '中心は錐体が密で、周辺はまばら。細かい縞は、周辺では見えなくなったり、別の縞に化けたりする' },
+        { id: '06_three_cones', title: '3 種類の錐体と色', desc: '光のスペクトルを L・M・S の 3 つの数に縮める。ちがう光が同じ色に見える条件等色と、1 種類の錐体が欠けた見え方の模型' },
+        { id: '07_center_surround', title: '中心と周辺', desc: '網膜の出力細胞は「中心が明るく周りが暗い」と強く応える（ガウスの差）。画像にかけると輪郭が残る' },
+        { id: '08_orientation_selectivity', title: '向きに応える細胞', desc: '脳の最初の視覚野の細胞は、特定の向きの線に応える（ガボール関数の模型）。線を回してチューニング曲線を描く' },
+      ] },
+      { no: 'STEP 3', title: '聞く', items: [
+        { id: '09_cochlea_place_map', title: '蝸牛は周波数の物差し', desc: '基底膜は、入口が高い音、奥が低い音でよくゆれる。音を入れて、どの場所がゆれるかをスローモーションで見る', tags: ['SOUND'] },
+        { id: '10_phase_locking', title: '音の波に合わせて発火する', desc: '聴神経は、低い音では波の決まった位相で発火する。高い音では合わなくなる。位相のヒストグラムとそろい方の指標' },
+        { id: '11_sound_localization', title: '左右の耳で方向を知る', desc: '左右の耳にとどく時間差と大きさの差。遅延線と同時検出のモデルで、音の方向を当てる。ヘッドホンで左右に動く音（音量は小さめ）', tags: ['SOUND'] },
+      ] },
+      { no: 'STEP 4', title: '体の感覚', items: [
+        { id: '12_touch_receptors', title: '触覚の 4 種類のセンサ', desc: '押しこみ・伸び・低い振動・高い振動に応える 4 種類。振動の周波数と振幅を変えて、どれが応えるかを見る' },
+        { id: '13_vestibular', title: '回転を感じる（半規管）', desc: '半規管の中の液は遅れて動く。回り始めと止まった直後に信号が出て、回りつづけると消える。目の反射も' },
+        { id: '14_saccade', title: '視線の跳び方', desc: '目はすばやく跳ぶ（サッカード）。遠くへ跳ぶほど速く、やがて頭打ち（主系列）。まとへ視線の模型が跳ぶ' },
+      ] },
+      { no: 'STEP 5', title: 'まとめる', items: [
+        { id: '15_cue_combination', title: '2 つの感覚を合わせる', desc: '見た位置と聞いた位置を、信頼度で重みづけて合わせると、どちらよりも正確になる。片方の雑音を増やすと重みが移る' },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series101/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

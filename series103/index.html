@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ103 脳・機械・からだをつなぐ ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffc233;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 103</b> &nbsp;/&nbsp; Connecting Brain, Machine and Body</div>
+      <h1>脳・機械・からだを<br>つなぐ コード集</h1>
+      <p class="lead">はかった生体信号を「使う」技術を確かめます。脳波で文字やまとを選ぶブレイン・コンピュータ・インタフェース（BCI）、神経の発火で動かすカーソル、カルマンフィルタ、使いながら直す復号器、ことばの復号の模型、人工内耳と人工網膜のしくみ、電気刺激、体の中のループを閉じる機器、ウェアラブル、生体認証、自分用のモデル、そして神経データと守るべきことまで。脳の信号はどれも、あなたの操作を「意図」とみなしてスケッチの中で合成したもので、復号の計算は本物の方法です。どれも学習用のおもちゃで、診断・治療・健康の判断には使えません。起動時の自己テストで、式・保存則・統計の性質と照合しています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「脳と機械をつなぐ道具」まで</b>全部コピー。まずキャンバスをクリック。信号はすべて合成で、学習用（診断・治療には使えません）。音（08）は音量を小さめから</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 103: Connecting Brain, Machine and Body — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '脳波で選ぶ', items: [
+        { id: '00_bci_loop', title: 'BCI の全体像', desc: '意図から機器までの輪を図と数字で。選択肢の数・正答率・時間から、情報転送率（ビット/分）を計算する。速さと正確さの取り引き' },
+        { id: '01_p300_speller', title: 'P300 スペラー', desc: '行と列を光らせて、ねらった文字を当てる模型。くり返すほど当たるが、遅くなる。画面はゆっくり・うすく光るだけ' },
+        { id: '02_ssvep_selector', title: '点滅で選ぶ', desc: '見つめたまとの周波数を脳波から当てて、台車を星まで運ぶ（SSVEP の模型）。観測の時間と速さの取り引き。画面は点滅しない' },
+        { id: '03_motor_imagery_csp', title: '動かす想像で選ぶ', desc: '右手・左手を動かす想像で、反対側のリズムが弱まる模型。2 つの条件の差が最大になる重み（CSP）を計算して分ける' },
+      ] },
+      { no: 'STEP 2', title: 'スパイクから動きへ', items: [
+        { id: '04_cursor_from_neurons', title: '神経の集団でカーソルを動かす', desc: '向きの好みがちがう細胞の発火から、動かしたい速度を復号してカーソルを動かす。細胞の数と、復号の方法を変える' },
+        { id: '05_kalman_decoder', title: 'カルマンフィルタで滑らかに', desc: '動きのモデルと観測を合わせて、ガタガタする復号をなめらかに。ぶれは減るが遅れが増える。行列の中身も見える' },
+        { id: '06_closed_loop_adaptation', title: '使いながら直す', desc: '日ごとに変わる信号に、固定の復号器は成績が落ち、使いながら直す復号器は保つ。変わる速さと直す速さ' },
+        { id: '07_speech_decoding_toy', title: 'ことばの復号の模型', desc: '音の単位ごとのあいまいな推定に、言葉のつながりやすさを合わせると誤りが減る。例文にない並びでは、かえって増える' },
+      ] },
+      { no: 'STEP 3', title: '感覚と機能を補う', items: [
+        { id: '08_cochlear_implant', title: '人工内耳のしくみ', desc: '音を数本の帯域に分け、強さだけを電極に送る。チャンネル数を 1 → 16 に変えた音（ボコーダ）を聞く。音量は小さめ', tags: ['SOUND'] },
+        { id: '09_retinal_prosthesis', title: '人工網膜の見え方の模型', desc: '図形を数十〜数千個の光の点で表す。点の数・明るさの段階・抜けた点を変えて、どこまで読めるかをためす' },
+        { id: '10_electrical_stimulation', title: '電気刺激で筋を動かす', desc: '刺激の強さで筋の力が変わる（しきい値・頭打ち・疲労）。角度を見ながら強さを直して、関節を目標に保つ模型' },
+        { id: '11_artificial_pancreas', title: '体の中のループを閉じる', desc: '血糖のセンサ → 制御 → ポンプの輪の模型（治療の参考にしない）。制御なし・PID・安全ルールつきをくらべる' },
+      ] },
+      { no: 'STEP 4', title: 'ふだんの計測と個人', items: [
+        { id: '12_wearable_fusion', title: 'ウェアラブルのデータを合わせる', desc: '加速度と脈拍の合成データから、休む・歩く・走るを判別。片方だけのときのまちがいを、もう片方が補う' },
+        { id: '13_biometric_matching', title: '生体認証の誤り', desc: '本人と他人の距離の分布から、しきい値で 2 つの誤りが入れ替わる。等しくなる点（EER）と、生体情報は変えられないという注意' },
+        { id: '14_digital_twin_fit', title: '自分用のモデルを合わせる', desc: '小さな血圧のモデルを、合成した「その人のデータ」に合わせて、次の場面を予測。データが少ない・雑音が多いと外れる' },
+      ] },
+      { no: 'STEP 5', title: '守ること', items: [
+        { id: '15_privacy_and_ethics', title: '神経データと守るべきこと', desc: '名前を消した表でも、特徴の組み合わせで 1 人に決まる人が増える。同意・安全・公平さの短い問いつき' },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series103/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

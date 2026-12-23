@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ97 心臓と循環の信号 ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ff6262;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 97</b> &nbsp;/&nbsp; Signals of the Heart and Circulation</div>
+      <h1>心臓と循環の<br>信号 コード集</h1>
+      <p class="lead">心臓の電気がどう生まれ、体の表面でどう見え、そこから何が読めるか。そして血液の流れと圧力の信号。心筋の活動電位、刺激伝導系、心臓ベクトルと誘導、心電図の組み立て、QRS の検出、心拍のゆらぎとスペクトル、リズムの模型、興奮の波と渦、デマンド型ペースメーカ、ウィンドケッセル、脈波の速さ、パルスオキシメータ、心音、血圧計まで。信号はどれもスケッチの中で式と種つきの乱数から合成した模型で、本物の記録は使いません。学ぶための単純な模型であり、診断や健康の判断には使えません。起動時の自己テストで閉じた式・手計算と照合しています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「心臓と循環の道具」まで</b>全部コピー。まずキャンバスをクリック。信号はすべて合成した模型（診断には使えません）。音（14）は音量を小さめから</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 97: Signals of the Heart and Circulation — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '心臓の電気', items: [
+        { id: '00_cardiac_action_potential', title: '心筋の活動電位', desc: '神経は約 1 ms、心筋は 200〜300 ms。長く続く興奮（プラトー）を 2 変数のモデルでつくり、不応期のあいだは次の刺激に応えないことを試す' },
+        { id: '01_conduction_system', title: '刺激伝導系', desc: '洞結節 → 心房 → 房室結節 → ヒス束 → プルキンエ線維 → 心室。長さ ÷ 速さ = 時間の模型で、PR 間隔ができるまでを時間の図にする。伝わらない拍の模型' },
+        { id: '02_heart_vector_and_leads', title: '心臓ベクトルと誘導', desc: '心臓の電気を 1 本の矢印で表し、アイントホーフェンの三角形へ射影する。I + III = II。矢印の向き（電気軸）をドラッグで変える' },
+        { id: '03_build_an_ecg', title: '心電図を組み立てる', desc: 'P・Q・R・S・T の山を 1 つずつ足して 1 拍をつくり、PR 間隔・QRS 幅・QT 間隔を波形から測る。山の位置・高さ・幅を変える' },
+      ] },
+      { no: 'STEP 2', title: '読み取る', items: [
+        { id: '04_qrs_detector', title: 'QRS を見つける', desc: '帯域通過 → 微分 → 2 乗 → 移動積分 → 自動で変わるしきい値。5 つの段を上から順に波形で見る（パン–トンプキンス法の考え方）。雑音を増やして試す' },
+        { id: '05_heart_rate_variability', title: '心拍のゆらぎ', desc: 'RR 間隔の列から SDNN と RMSSD を出し、ポアンカレ・プロット（RR[n] と RR[n+1]）を描く。呼吸によるゆらぎの大きさを変える' },
+        { id: '06_hrv_spectrum', title: 'ゆらぎの周波数', desc: '不等間隔の RR 列を等間隔に直して FFT。低周波（0.04〜0.15 Hz）と高周波（0.15〜0.4 Hz）。呼吸の速さを変えると山が動く' },
+        { id: '07_rhythm_models', title: 'リズムの模型', desc: '規則正しい拍、早く出る拍、ばらばらの間隔、ときどき抜ける拍。4 つの模型を RR のヒストグラムと列でくらべる（模型・診断ではない）' },
+      ] },
+      { no: 'STEP 3', title: '興奮の波', items: [
+        { id: '08_excitable_sheet', title: '興奮が広がる', desc: '心筋のシートを格子にして、興奮が波として広がる様子を見る。不応期のところは通れない。クリックで刺激、障害物を置く' },
+        { id: '09_reentry_spiral', title: '回りつづける波', desc: '波の一部を切ると、ほどけずに回る渦（リエントリーの模型）になる。全体を一度に興奮させると止まる（除細動の考え方の模型）' },
+        { id: '10_demand_pacemaker', title: 'デマンド型ペースメーカ', desc: '自分の拍が一定時間来なければ刺激を出し、来ればタイマーをもどす。補充間隔を変え、拍が遅い・抜けるときに刺激が入る様子を見る' },
+      ] },
+      { no: 'STEP 4', title: '血のめぐり', items: [
+        { id: '11_windkessel', title: 'ウィンドケッセル', desc: '大動脈のふくらみ C と末梢の抵抗 R だけで血圧の波をつくる。拡張期は exp(−t/RC) で下がる。C を小さく（硬く）すると脈圧が増える' },
+        { id: '12_pulse_wave_velocity', title: '脈波の伝わる速さ', desc: '管がかたいほど脈は速く伝わる（モーエンス–コルテベークの式）。2 か所のセンサの時刻の差から速さを測る。R 波から指先までの時間' },
+        { id: '13_pulse_oximeter', title: 'パルスオキシメータ', desc: '赤色光と赤外光の「脈で変わる成分 ÷ 変わらない成分」の比の比から、酸素飽和度を求める。ランベルト–ベールの法則' },
+      ] },
+      { no: 'STEP 5', title: '音と圧', items: [
+        { id: '14_heart_sounds', title: '心音を聞く', desc: 'I 音と II 音を短い減衰振動で合成し、心電図の R 波との時間関係を見て、聞く。心拍数で間隔が変わる。音量は小さめ', tags: ['SOUND'] },
+        { id: '15_blood_pressure_cuff', title: '血圧計のしくみ', desc: 'カフの圧をゆっくり下げると、圧の小さな振動が大きくなって小さくなる（オシロメトリック法）。振動が最大のところと平均血圧の関係を模型で確かめる' },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series97/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

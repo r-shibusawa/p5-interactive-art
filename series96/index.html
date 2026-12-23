@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ96 生体信号をはかる ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffc233;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 96</b> &nbsp;/&nbsp; Measuring Biosignals</div>
+      <h1>生体信号を<br>はかる コード集</h1>
+      <p class="lead">からだが出す小さな電気を、雑音の中から取り出して数にするまでをたどります。信号の大きさと周波数帯、電極と皮膚、差動増幅、雑音の種類、サンプリング、量子化、ハイパス・ローパス、ノッチ、移動平均とメディアン、加算平均、ピークの検出、適応フィルタ、スペクトルとスペクトログラム、特徴量と判別、信号を音で聞く、カメラの脈波まで。信号はどれもスケッチの中で式と種つきの乱数から合成した模型で、本物の記録は使いません。学習用のおもちゃで、診断や健康の判断には使えません。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「生体信号の道具」まで</b>全部コピー。まずキャンバスをクリック。音（14）は音量を小さめから、カメラ（15）は許可（なくても合成映像で動く。画像はブラウザの外に出ない）</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 96: Measuring Biosignals — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: 'からだの電気をとらえる', items: [
+        { id: '00_biosignal_map', title: '生体信号の地図', desc: '心電図・脳波・筋電図・眼電図・神経の活動電位を「大きさ × 周波数帯」の両対数の図に置く。選ぶと、その信号の合成波形とスペクトルが見える' },
+        { id: '01_electrode_and_skin', title: '電極と皮膚', desc: '電極と皮膚の境目を抵抗と容量の回路で表し、周波数ごとのインピーダンスを描く。ゲルあり・乾いた電極で、低い周波数ほど通りにくいことを見る' },
+        { id: '02_differential_amplifier', title: '差動増幅', desc: '2 つの電極に同じように乗るハムと、差として現れる心電図を分ける。CMRR と電極の不ぞろいで、残るハムがどう変わるかを式どおりに計算' },
+        { id: '03_noise_zoo', title: '雑音の動物園', desc: 'ハム・基線のゆれ・筋電・体の動き・白色雑音を 1 つずつ足し引きする。きれいな信号とくらべた SNR（dB）と、それぞれの雑音のすみかを表示' },
+      ] },
+      { no: 'STEP 2', title: 'デジタルにする', items: [
+        { id: '04_sampling_rate', title: 'サンプリングの速さ', desc: '同じ心電図を 1000 / 250 / 100 / 50 Hz で取り込む。R 波の高さと時刻の誤差、60 Hz のハムが低い周波数に化ける折り返しを見る' },
+        { id: '05_quantization_bits', title: '量子化のビット数', desc: 'AD 変換のビット数と入力範囲を変える。1 LSB の大きさ（µV）と量子化雑音の SQNR を測り、6.02b + 1.76 dB の式とくらべる' },
+        { id: '06_highpass_lowpass', title: '取り除きすぎに注意', desc: 'ハイパスとローパスで基線のゆれと高周波雑音を取る。遮断周波数を上げすぎ・下げすぎると ST・T 波や R 波がゆがむことを数字で見る' },
+        { id: '07_notch_filter', title: 'ノッチフィルタ', desc: '50 / 60 Hz のハムだけを取る。Q を変えると、取れる幅と「鳴り（リンギング）」が変わる。極と零点の位置を単位円に表示' },
+      ] },
+      { no: 'STEP 3', title: '取り出す', items: [
+        { id: '08_average_or_median', title: '移動平均とメディアン', desc: 'とがった雑音に、移動平均は 1/L の高さで広げ、メディアンは消す。窓を長くしすぎると R 波までけずれる' },
+        { id: '09_ensemble_averaging', title: '加算平均', desc: '雑音に埋もれた数 µV の応答を、刺激にそろえて N 回平均する。雑音が 1/√N で下がる様子を両対数グラフで' },
+        { id: '10_peak_detection', title: 'ピークを数える', desc: 'しきい値と不応期で拍を数える。見逃し（FN）と数えすぎ（FP）、感度と陽性的中率がしきい値でどう変わるか' },
+        { id: '11_adaptive_filter', title: '適応フィルタ（LMS）', desc: 'ハムの参照信号から、混ざったハムを自動で打ち消す。ステップ幅 μ で収束の速さ・けずりすぎ・発散が変わる' },
+      ] },
+      { no: 'STEP 4', title: '読む', items: [
+        { id: '12_spectrum_and_spectrogram', title: 'スペクトルと時間', desc: '区間に分けて平均するとスペクトルがなめらかになる（ウェルチ法）。区間が長いと周波数が細かく、短いと時間が細かい（スペクトログラム）' },
+        { id: '13_features_and_decision', title: '特徴量と判別', desc: '2 種類の合成信号から RMS・平均周波数・ゼロ交差数を取り出して散布図に。直線で分け、しきい値を動かして ROC 曲線を描く' },
+      ] },
+      { no: 'STEP 5', title: '音・カメラ', items: [
+        { id: '14_listen_to_signals', title: '信号を音で聞く', desc: '合成した心電図・筋電図・脳波を、そのまま／速度を上げて／音の高さに変えて聞く。音量は小さめ、クリックで開始', tags: ['SOUND'] },
+        { id: '15_webcam_pulse', title: 'カメラで脈波をさがす', desc: '顔の領域の緑の明るさの平均を時系列にし、0.7〜3 Hz を通してスペクトルの山を探す。カメラがなくても脈のある合成映像で動く。学習用・医療用ではありません', tags: ['CAMERA'] },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series96/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

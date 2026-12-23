@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ102 医用画像のしくみ ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffc233;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 102</b> &nbsp;/&nbsp; How Medical Imaging Works</div>
+      <h1>医用画像の<br>しくみ コード集</h1>
+      <p class="lead">体を切らずに中を見る 4 つの方法 ― X 線 CT（投影から断面を計算する）、MRI（磁化と k 空間）、超音波（こだま）、PET（同時計数）― のしくみを確かめます。どれも「測った信号から、計算で絵をつくる」技術です。X 線の弱まり方、サイノグラム、逆投影とランプフィルタ、投影切断面定理、くり返しの再構成、雑音と筋、歳差運動、T1・T2、スピンエコー、磁場の傾き、k 空間、B モード、ドップラー、PET、画像からの計測まで。断面はどれもだ円などの式で作った自作の模型で、患者のデータや本物の画像は使いません。どれも学習用のおもちゃで、診断や健康の判断には使えません。起動時の自己テストで、閉じた式・保存則・統計の性質と照合しています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「画像をつくる道具」まで</b>全部コピー。まずキャンバスをクリック。断面はすべて自作の模型で、学習用（診断には使えません）。音（13）は音量を小さめから</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 102: How Medical Imaging Works — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: 'X 線と投影', items: [
+        { id: '00_xray_attenuation', title: 'X 線の弱まり方', desc: '物を通ると X 線は exp(−μ·厚さ) で弱まる。骨・水・空気を動かして影の絵を見る。前後に重なった物は 1 枚の影になる' },
+        { id: '01_projection_and_sinogram', title: '投影とサイノグラム', desc: '断面をいろいろな角度から透かし、角度 × 位置の図にする。1 つの点は 1 本のサイン曲線になる。部品をドラッグで動かす' },
+        { id: '02_backprojection', title: '逆投影', desc: '測った値を、通ってきた線に沿って塗り戻して重ねる。形は浮かぶが、1/r のにじみで全体にぼける' },
+        { id: '03_filtered_backprojection', title: 'フィルタ補正逆投影', desc: '塗り戻す前にランプフィルタをかけると、ぼけが消える。フィルタあり・なしと、元の断面との誤差をくらべる' },
+      ] },
+      { no: 'STEP 2', title: '再構成を深める', items: [
+        { id: '04_fourier_slice', title: '投影切断面定理', desc: '投影の FFT = 断面の 2 次元フーリエ変換の切り口。点と線を重ねて確かめる。回すと周波数の世界が 1 本ずつ埋まる' },
+        { id: '05_iterative_reconstruction', title: 'くり返しで解く', desc: '断面のマスを未知数、線の測定値を方程式とみなし、1 本ずつ合わせていく（カチマルツ法、ART）。ずれが減るようすを見る' },
+        { id: '06_artifacts_and_noise', title: '足りない・多すぎる', desc: '角度が少ないと筋、X 線の量が少ないとざらつき、金属の模型からは筋がのびる。設定を変えて誤差をくらべる' },
+      ] },
+      { no: 'STEP 3', title: 'MRI', items: [
+        { id: '07_spin_precession', title: 'スピンの歳差運動', desc: '磁場の中で首を振る磁化を 90°パルスで倒すと、回りながら信号を出し、T1 と T2 でもとにもどる' },
+        { id: '08_t1_t2_contrast', title: 'T1・T2 と明るさ', desc: 'くり返し時間 TR とエコー時間 TE を変えると、同じ断面でも明るさの順番が入れかわる。3 つの組織の模型' },
+        { id: '09_spin_echo', title: 'スピンエコー', desc: 'ばらばらになって消えた信号が、180°パルスで巻きもどされて再び現れる。走者の例えと並べて見る' },
+        { id: '10_gradient_and_position', title: '場所を周波数に変える', desc: '磁場に傾きをつけると、場所ごとに回る速さが変わる。受けた信号を FFT すると、どこに何があるかが分かる' },
+        { id: '11_k_space', title: 'k 空間', desc: 'MRI が測るのは絵のフーリエ変換。中心だけ・外側だけ・行の間引き。ドラッグで k 空間に描いて、絵の変化を見る' },
+      ] },
+      { no: 'STEP 4', title: '音と放射', items: [
+        { id: '12_ultrasound_echo', title: '超音波のこだま', desc: 'パルスを出し、境目のこだまが帰る時間から深さを知る。探触子を動かして断面の絵（B モード）にする' },
+        { id: '13_doppler_flow', title: 'ドップラーで血流を聞く', desc: '動く血液で跳ね返った超音波は周波数がずれる。流速と角度を変えて、ずれを音で聞く。90° では聞こえない。音量は小さめ', tags: ['SOUND'] },
+        { id: '14_pet_coincidence', title: 'PET の同時計数', desc: '反対向きに飛ぶ 2 本のガンマ線を同時に受けた検出器を線で結び、重ねていくと、薬の集まった場所が浮かぶ' },
+      ] },
+      { no: 'STEP 5', title: '画像から測る', items: [
+        { id: '15_segment_and_measure', title: '画像から測る', desc: '断面からしきい値や領域拡張で部品を取り出し、面積を測る。正解との重なり（Dice 係数）で採点する' },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series102/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>
