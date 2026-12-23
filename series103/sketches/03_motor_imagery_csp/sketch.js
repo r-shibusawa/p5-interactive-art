@@ -92,7 +92,7 @@ function draw() {
 }
 function drawHead3(cx, cy, r) { noFill(); stroke(...DIMC); strokeWeight(2); circle(cx, cy, 2 * r); line(cx - 7, cy - r, cx, cy - r - 9); line(cx + 7, cy - r, cx, cy - r - 9); }   // 上から見た頭（上が鼻）
 function keyPressed() {
-  if (key === LEFT_ARROW || key === RIGHT_ARROW) { auto3 = false; want3 = key === RIGHT_ARROW ? 1 : 0; live3 = trial3(want3, erd3, mix3); t3 = 0; shown = 0; c = null; dec = -1; }
+  if (key === LEFT_ARROW || key === RIGHT_ARROW) { auto3 = false; want3 = key === RIGHT_ARROW ? 1 : 0; live3 = trial3(want3, erd3, mix3); t3 = 0; }
   if (key === UP_ARROW) { erd3 = Math.min(0.9, +(erd3 + 0.1).toFixed(1)); rebuild3(); }
   if (key === DOWN_ARROW) { erd3 = Math.max(0, +(erd3 - 0.1).toFixed(1)); rebuild3(); }
   if (key === 'x' || key === 'X') { mix3 = Math.min(24, mix3 + 3); rebuild3(); }
