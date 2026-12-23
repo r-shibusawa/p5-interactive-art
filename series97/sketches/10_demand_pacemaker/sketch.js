@@ -139,7 +139,7 @@ function selfTest() {
   check('ゆらぎと休みがあっても（120 秒、刺激 ' + n1 + ' 回）：どの間隔も 1000 ms 以下、刺激はどれもちょうど 1000 ms 後', n1 >= 3 && n1 < r1.length && Math.max(...g1) === 1000 && r1.every((e, i) => e.k !== 'p' || g1[i] === 1000));
   let hs = (ev) => valHash(ev.map((e) => (e.t + (e.k === 'p' ? 0.5 : 0)) * 1e-3));
   check('同じ種なら同じ拍の列、ちがう種ならちがう列', r1.length === r2.length && hs(r1) === hs(r2) && hs(r1) !== hs(r3));
-  let w = 0, lo = 1, hi = -1; for (let i = 0; i <= 250; i++) { let v = ecgBeat(i / 1000, 1, paced10); if (Math.abs(v) > 0.05) { lo = Math.min(lo, i); hi = Math.max(hi, i); } }
+  let w = 0, lo = 999, hi = -1; for (let i = 0; i <= 250; i++) { let v = ecgBeat(i / 1000, 1, paced10); if (Math.abs(v) > 0.05) { lo = Math.min(lo, i); hi = Math.max(hi, i); } }
   w = hi - lo; let n0 = 0; for (let i = -60; i <= 60; i++) if (Math.abs(ecgBeat(i / 1000, 1)) > 0.05) n0++;
   check('刺激による拍の模型は QRS の幅が広い（' + w + ' ms、ふつうの拍の模型は約 ' + n0 + ' ms）', w > 120 && w < 250 && n0 < 110 && n0 > 40);
   reportSelfTest();
