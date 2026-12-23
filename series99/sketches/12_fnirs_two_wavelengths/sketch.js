@@ -126,7 +126,7 @@ function keyPressed() {
   if (key === UP_ARROW) lam2x12 = nextLam(lam2x12, 1, lam1x12);
   if (key === DOWN_ARROW) lam2x12 = nextLam(lam2x12, -1, lam1x12);
   if (key === 'n' || key === 'N') noiseIx12 = (noiseIx12 + 1) % NOISE_LEVELS12.length;
-  if (key === 'r' || key === 'R') resetAll();
+  if (key === 'r' || key === 'R') { resetAll(); return false; }
   if (old[0] !== lam1x12 || old[1] !== lam2x12) clearBufs();   // 波長を変えたら、グラフは描き直し
   return false;
 }
