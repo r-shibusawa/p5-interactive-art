@@ -63,7 +63,7 @@ function draw() {
   hudTitle('動かす想像で選ぶ：2 つの条件の差が最大になる重み（CSP）で、混ざりをほどく', '← → 左手・右手を想像する　A 自動（' + (auto3 ? '入' : '切') + '）　↑↓ 弱まり方（' + fmtN(100 * erd3, 0) + ' %）　Z X 混ざり（' + mix3 + ' µV）　N 新しい人　R 最初から　S 画像を保存');
   t3 += Math.min(deltaTime, 100) / 1000; let shown = Math.min(LEN3, Math.floor(t3 * FS)), c = null, dec = -1;
   if (shown >= LEN3) { c = covOf3(live3); dec = vecDot(mdl3.L.a, mdl3.fc(c)) > mdl3.L.b ? 1 : 0; }
-  if (t3 > 3) { nAll3++; if (dec === want3) nOk3++; cub3 = clampv(cub3 + (dec === 1 ? 1 : -1), -4, 4); if (auto3) want3 = rndInt(2); live3 = trial3(want3, erd3, mix3); t3 = 0; }
+  if (t3 > 3) { nAll3++; if (dec === want3) nOk3++; cub3 = clampv(cub3 + (dec === 1 ? 1 : -1), -4, 4); if (auto3) want3 = rndInt(2); live3 = trial3(want3, erd3, mix3); t3 = 0; shown = 0; c = null; dec = -1; }
   // ---- 左：6 本の電極の波形
   note('6 つの電極の脳波（模型、2 秒）　いま：' + (want3 ? '右手' : '左手') + 'を動かす想像', 40, 116, want3 ? MAGE : SKYC, 15);
   for (let e = 0; e < NCH3; e++) { let y = 146 + e * 36; note(EL3[e][0], 40, y + 4, DIMC, 12); stroke(...LINEC); strokeWeight(1); line(80, y, 480, y); traceRow(Array.from(live3[e], (v, i) => (i < shown ? v : NaN)), 80, y, 400, 2.4, e === 2 || e === 3 ? INK : DIMC, 1); }
@@ -92,7 +92,7 @@ function draw() {
 }
 function drawHead3(cx, cy, r) { noFill(); stroke(...DIMC); strokeWeight(2); circle(cx, cy, 2 * r); line(cx - 7, cy - r, cx, cy - r - 9); line(cx + 7, cy - r, cx, cy - r - 9); }   // 上から見た頭（上が鼻）
 function keyPressed() {
-  if (key === LEFT_ARROW || key === RIGHT_ARROW) { auto3 = false; want3 = key === RIGHT_ARROW ? 1 : 0; live3 = trial3(want3, erd3, mix3); t3 = 0; }
+  if (key === LEFT_ARROW || key === RIGHT_ARROW) { auto3 = false; want3 = key === RIGHT_ARROW ? 1 : 0; live3 = trial3(want3, erd3, mix3); t3 = 0; shown = 0; c = null; dec = -1; }
   if (key === UP_ARROW) { erd3 = Math.min(0.9, +(erd3 + 0.1).toFixed(1)); rebuild3(); }
   if (key === DOWN_ARROW) { erd3 = Math.max(0, +(erd3 - 0.1).toFixed(1)); rebuild3(); }
   if (key === 'x' || key === 'X') { mix3 = Math.min(24, mix3 + 3); rebuild3(); }
