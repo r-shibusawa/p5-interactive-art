@@ -89,7 +89,7 @@ function keyPressed() {
 function selfTest() {
   selfTestResults = [];
   rngPush(14); let far = 0, opp = 0; for (let k = 0; k < 500; k++) { let p = birth14(hotList()), a = Math.PI * rnd(), d = hitRing(p[0], p[1], a), [th, s] = lineOf(d); far = Math.max(far, Math.abs(p[0] * Math.cos(th) + p[1] * Math.sin(th) - s)); let e = Math.abs(((th - a - Math.PI / 2) % Math.PI + 1.5 * Math.PI) % Math.PI - Math.PI / 2); opp = Math.max(opp, e); } rngPop();
-  let pit = (2 * Math.PI * RR14) / ND14; check('2 つの検出器を結ぶ線は、薬の場所のすぐそば（検出器 1 つのはば ' + fmtN(pit * 10, 1) + ' mm 以内）を通る（500 回、最大 ' + fmtN(far * 100, 1) + ' mm）', far < pit && far > 0);
+  let pit = (2 * Math.PI * RR14) / ND14; check('2 つの検出器を結ぶ線は、薬の場所のすぐそば（検出器 1 つのはば ' + fmtN(pit * 100, 1) + ' mm 以内）を通る（500 回、最大 ' + fmtN(far * 100, 1) + ' mm）', far < pit && far > 0);
   let run = (hot, n, seed, stray) => { let s = new Float64Array(NG14 * NG14), q = new Float64Array(NA14 * NS14); rngPush(seed); for (let k = 0; k < n; k++) addLine(s, q, event14(hot, stray).d); rngPop(); return [s, q]; }, one = [{ x: 0.3, y: -0.4, s: 0.02, w: 1 }], cell = (h) => [((h.x + 1) / 2) * NG14 - 0.5, ((1 - h.y) / 2) * NG14 - 0.5];
   let [s1, q1] = run(one, 4000, 3, false), k1 = argMax(s1), c1 = cell(one[0]); check('1 つの集まり：線を重ねた絵の最大は、本当の場所から 2 マス以内（4000 回）', Math.hypot((k1 % NG14) - c1[0], Math.floor(k1 / NG14) - c1[1]) <= 2 && s1[k1] > 1000);
   let hk = hannKernel(NS14, 2 / NS14), fb = new Float64Array(NG14 * NG14); for (let k = 0; k < NA14; k++) smearRow(fb, NG14, filterRow(q1.subarray(k * NS14, (k + 1) * NS14), hk, 2 / NS14), (Math.PI * (k + 0.5)) / NA14, 1); let k2 = argMax(fb), away = (a) => Math.abs(a[Math.round(c1[1]) * NG14 + Math.round(c1[0]) - 12]) / a[argMax(a)];

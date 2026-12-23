@@ -44,7 +44,7 @@ function draw() {
   // ---- 右上：走者の例え
   let lx = cx + r + 90, lw = width - lx - 60, ly = 140, lh = 2 * r, zero = lx + lw * 0.5, vmax = 1.05 * Math.max(...show.map(Math.abs)) * teSet * 0.62, flipT = pulse09 && [...Array(nEcho).keys()].some((k) => Math.abs(t09 - (k + 0.5) * teSet) < tMax09 * 0.025);
   panelBox(lx, ly, lw, lh); note('走者の例え：速さのちがう 13 人（線の右 = 平均より進み、左 = 遅れ）', lx, 122, INK, 14); stroke(...INK); strokeWeight(2); line(zero, ly, zero, ly + lh);
-  show.forEach((w, k) => { let y = ly + ((k + 0.5) / 13) * lh, x = clampv(zero + (runnerAt(w, t09, teSet, pulse09, nEcho) / vmax) * lw * 0.48, lx + 8, lx + lw - 8), u = k / 12; stroke(...LINEC); strokeWeight(1); line(lx + 4, y, lx + lw - 4, y); noStroke(); fill(158 + 97 * u, 204 - 18 * u, 240 - 148 * u); ellipse(x, y, 13, 13); });
+  show.forEach((w, k) => { let y = ly + ((k + 0.5) / 13) * lh, x = clampv(zero + (runnerAt(w, t09, teSet, pulse09, nEcho) / (vmax || 1)) * lw * 0.48, lx + 8, lx + lw - 8), u = k / 12; stroke(...LINEC); strokeWeight(1); line(lx + 4, y, lx + lw - 4, y); noStroke(); fill(158 + 97 * u, 204 - 18 * u, 240 - 148 * u); ellipse(x, y, 13, 13); });
   if (flipT) { noStroke(); fill(255, 134, 134, 60); rect(lx, ly, lw, lh); tagNote('180°パルス：全員、回れ右！', zero + 16, ly + 24, ROSE, 16); }
   if (pulse09 && Math.abs(t09 - teSet) < tMax09 * 0.03) tagNote('エコー：同時にスタートの線へ', zero + 16, ly + 24, AMB, 16);
   // ---- 下：信号
