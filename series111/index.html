@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ111 心地よさと感性インタラクション ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffc233;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 111</b> &nbsp;/&nbsp; Comfort and Kansei Interaction</div>
+      <h1>心地よさと感性<br>インタラクション コード集</h1>
+      <p class="lead">部屋・光・風、反応の遅れ、待ち時間、会話の間、ロボットのふるまい。使う人が心地よく、だまされずに関われるしくみを、模型を動かしながら考えます。暑い・寒いの式 PMV、みんなで決める温度、光の色、そよ風のゆらぎから始めて、動きの加速、待ち時間の見せ方、不気味の谷、息の合わせ方、声をかける時、難しさの自動調整、後押しとわな、そして気配に応える部屋まで。感性情報工学のブロック（104〜111）のまとめです。評価データはすべて種つきの乱数による合成で、印象の模型は人の事実ではありません。感じ方は人・文化・場面で変わります。起動時の自己テストつき。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「心地よさの道具」まで</b>全部コピー。はじめは自動デモ。評価データはすべて合成で、印象の模型は人の事実ではありません。11 はクリックか Q で音（<b>音量は小さめから</b>）。15 のカメラは動きの量だけを使い、顔は調べません</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 111: Comfort and Kansei Interaction — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '部屋の心地よさ', items: [
+        { id: '00_comfort_room', title: '心地よさの全体像', desc: '温度・明るさ・音・空気・広さが重なる部屋。平均するか、いちばん弱い所で決まるかで、答えが変わる' },
+        { id: '01_pmv', title: '暑い・寒いを式で', desc: '気温・風・湿度・服などから、おおぜいの暑い・寒いを予想する PMV。不満足の割合は 5 % より下がらない' },
+        { id: '02_shared_thermostat', title: 'みんなの温度', desc: '好みのちがう 9 人の、1 つの設定。平均・中央値・投票で、だれがどれだけがまんする？ 席ごとの風も' },
+        { id: '03_light_mood', title: '光の色と明るさ', desc: '色温度と照度で、夜の部屋の印象を見る。有名なクルーゾフの図は、データから出てくるだろうか' },
+        { id: '04_breeze', title: 'そよ風のゆらぎ', desc: '一定・でたらめ・1/f の風で、すだれと風鈴がゆれる。好みの差は、本当にある？ 合成の評価で確かめる' },
+      ] },
+      { no: 'STEP 2', title: '時間の感性', items: [
+        { id: '05_delay', title: '反応の遅れ', desc: '指先に、とんぼが遅れてついてくる。遅れと「自分が動かしている感じ」の模型と、先読み' },
+        { id: '06_easing', title: '動き出しと止まり方', desc: '同じ時間、同じ距離でも、加速の形で印象が変わる。6 つの柿が、同時に出て、同時に着く' },
+        { id: '07_waiting', title: '待ち時間の見せ方', desc: '同じ待ち時間を、6 つの見せ方でくらべる。正直な表示と、だます表示の線引きは？' },
+        { id: '08_ma', title: '間（ま）', desc: '返事までの間が、短すぎる・ちょうどよい・長すぎる。2 ひきの会話で、間の印象をさぐる' },
+      ] },
+      { no: 'STEP 3', title: 'ふれあう相手', items: [
+        { id: '09_uncanny_valley', title: '不気味の谷', desc: '人に近づくと、親しみがいったん落ちる？ 部分のくいちがいで谷ができる模型と、分かれる研究の結果' },
+        { id: '10_robot_character', title: '動きの性格', desc: '湯のみを運ぶ同じ仕事が、速さ・大きさ・ためらいで、きびきび、おだやか、おっかなびっくりに見える' },
+        { id: '11_synchrony', title: '息が合う', desc: '2 ひきの太鼓が、たがいに拍を直し合う。2 ひきとも直しすぎると、かえって離れていく', tags: ['SOUND'] },
+      ] },
+      { no: 'STEP 4', title: '生活の中で', items: [
+        { id: '12_gentle_interrupt', title: 'いま声をかけてよい？', desc: '作業の区切りまで待つ知らせ。急ぎ度と、じゃまの大きさの釣り合いをとる 4 つの決まり' },
+        { id: '13_flow', title: '難しさと腕前', desc: '柿を受けるゲームの難しさが、腕前に合わせて変わる。やさしすぎと難しすぎのあいだを保つしくみ', tags: ['GAME'] },
+        { id: '14_nudge_or_trick', title: '後押しとわな', desc: 'はじめの印、ボタンの大きさ、やめにくさ。画面の作り方で、240 人の選び方が望みからどれだけずれる？' },
+      ] },
+      { no: 'STEP 5', title: 'まとめる', items: [
+        { id: '15_responsive_space', title: '気配に応える部屋', desc: '動きの量だけに、光と風と葉がゆっくり応える縁側。顔も気持ちも読まない。カメラなしでも動く', tags: ['CAMERA'] },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series111/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

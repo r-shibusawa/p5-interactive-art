@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ104 感性をはかる ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffc233;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 104</b> &nbsp;/&nbsp; Measuring Kansei</div>
+      <h1>感性を<br>はかる コード集</h1>
+      <p class="lead">「なんとなく好き」を、くり返せる手続きで数にします。反対のことばの対で聞く SD 法、段階の数、答え方のくせ、見せる順番、順位、ベスト・ワースト法、一対比較から物差しを作るサーストンとブラッドリー–テリーのモデル、シェッフェの方法、堂々めぐり、α と級内相関、人数の決め方、音の一対比較、少ない質問で順序を決める方法まで。評価データはどれも、答えを仕込んだ合成の評価者がつけたものなので、方法が本当の値を取りもどせるかを確かめられます。心理検査ではなく、使う人の性格や感情については何も言いません。起動時の自己テストで、式と統計の性質に照合しています。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「感性をはかる道具」まで</b>全部コピー。まずキャンバスをクリック。評価データはすべて合成で、心理検査ではありません。音（14）は音量を小さめから</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 104: Measuring Kansei — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: 'ことばの物差し', items: [
+        { id: '00_kansei_loop', title: '感性情報工学の輪', desc: '模様を見せて点数を集め、感じ方の重みを推定し、次の模様を設計する。1 周するたびに、ねらいの印象へ近づく' },
+        { id: '01_semantic_differential', title: 'SD 法', desc: '「かたい–やわらかい」のような反対のことばの対で印象をはかり、プロフィールの折れ線にする。自分も答えられる' },
+        { id: '02_scale_steps', title: '何段階で聞くか', desc: '段階が少ないと、近い模様が同じ点数になる。答える人のばらつきより細かい段を増やしても、得はほとんどない' },
+        { id: '03_response_styles', title: '答え方のくせ', desc: '同じように感じても、点数のつけ方は人でちがう。1 人の中で標準化すると何が直り、何が失われるか' },
+      ] },
+      { no: 'STEP 2', title: '手続きのわな', items: [
+        { id: '04_order_effects', title: '見せる順番', desc: '前に見たものに引きずられるのを、順番の設計で打ち消す。直前の模様まで釣り合うウィリアムズ計画' },
+        { id: '05_ranking', title: '順位をつけてもらう', desc: '模様を順に並べてもらい、順位の平均と、評価者の一致のぐあい（ケンドールの W）を見る。でたらめな人たちとくらべる' },
+        { id: '06_best_worst', title: 'いちばんとびり', desc: '4 つのうち、いちばんとびりだけを選ぶ。数え上げるだけで順序が出る。釣り合った組の作り方も' },
+      ] },
+      { no: 'STEP 3', title: '2 つを比べる', items: [
+        { id: '07_thurstone', title: 'どちらが上か', desc: '「どちらがにぎやか？」だけの答えから、間隔のある物差しを作る。重なり合う 2 つの正規分布で勝率を考える' },
+        { id: '08_bradley_terry', title: '勝ち負けから強さを', desc: '勝ち負けの表から、強さの比を計算する。尤度が 1 歩ずつ上がるようすと、サーストンの物差しとの一致' },
+        { id: '09_scheffe', title: 'どのくらい上か', desc: '差に点数をつける一対比較。物差し（主効果）・この組だけの相性・先に見たほうの得を、平方和に分ける' },
+        { id: '10_circular_triads', title: '堂々めぐり', desc: 'A > B > C > A という答えの輪をさがし、一貫性の係数を出す。でたらめに答えるとどのくらいになる？' },
+      ] },
+      { no: 'STEP 4', title: '信じてよいか', items: [
+        { id: '11_reliability', title: '同じものをはかる質問たち', desc: 'にた質問を足すほど合計点は安定する（α）。でも、高い α は「1 つのものをはかっている」証明ではない' },
+        { id: '12_agreement', title: '評価者はそろっているか', desc: '点数の表を「もの・人・残り」の 3 枚に分ける。級内相関 ICC は、ものの差の割合' },
+        { id: '13_how_many_people', title: '何人に聞けばよいか', desc: '人数を 4 倍にして、やっと幅が半分。差を見つける力（検出力）を、何百回も試して数える' },
+      ] },
+      { no: 'STEP 5', title: '使う', items: [
+        { id: '14_sound_pairs', title: '音の一対比較', desc: '短い音 2 つの、どちらが澄んでいる？ 合成の評価者の答えから物差しを作る。クリックで再生（音量は小さめ）', tags: ['SOUND'] },
+        { id: '15_smart_comparison', title: '少ない質問で順序を決める', desc: '次に聞く組を、いまの推定から選ぶ。総当たりより少ない問いで正しい順に近づく。自分の好みの順も作れる' },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series104/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

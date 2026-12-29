@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ107 音と音楽の印象 ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffc233;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 107</b> &nbsp;/&nbsp; Impressions of Sound and Music</div>
+      <h1>音と音楽の<br>印象 コード集</h1>
+      <p class="lead">耳ざわり、澄んだ感じ、盛り上がり、にぎやかさ。音の性質を数にして、印象のことばと結びます。大きさ・重心・立ち上がり・ざらつき、シャープネス、協和の曲線、音色の地図から始めて、速さと調、次の音の予想、緊張と解決、ノリ、ゆらぎ、音の風景、もののたてる音、お知らせの音、そして気分の地図をたどる自動演奏まで。音はすべてスケッチの中で計算して作り、評価データはすべて種つきの乱数による合成です。植えつけた答えがわかっているので、方法がどこまで正しいかを確かめられます。印象の模型は人の事実ではなく、感じ方は人・文化・場面で変わります。起動時の自己テストつき。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「音の道具」まで</b>全部コピー。クリックか Q で音が入る（<b>音量は小さめから</b>、Q で切る）。評価データはすべて合成で、印象の模型は人の事実ではありません。15 のマイクは録音しません</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 107: Impressions of Sound and Music — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '音の印象をはかる', items: [
+        { id: '00_sound_descriptors', title: '音の履歴書', desc: '6 つの合成音を、大きさ・重心・立ち上がり・ざらつきの 4 つの数にして、凧の形でくらべる', tags: ['SOUND'] },
+        { id: '01_sharpness', title: 'キンキンする', desc: '高い成分に重みをつけた重心、シャープネス。高い音をしぼると、天びんの支点が低いほうへ動く', tags: ['SOUND'] },
+        { id: '02_roughness_fluctuation', title: 'ゆらゆらとザラザラ', desc: '音の大きさのゆれが 1 秒に数回ならゆらぎ、数十回ならざらつき。1 秒の音を花の形に巻いて見る', tags: ['SOUND'] },
+      ] },
+      { no: 'STEP 2', title: '協和とは', items: [
+        { id: '03_consonance_curve', title: 'うなりの少ない音程', desc: '倍音どうしのぶつかりを足すと、曲線の谷が 3/2 や 2/1 などの純正の音程に重なる', tags: ['SOUND'] },
+        { id: '04_timbre_and_tuning', title: '音色が変われば協和も変わる', desc: '倍音を引きのばすと、協和の谷も動く。音程と音色の地図で、金色のすじを追いかける', tags: ['SOUND'] },
+        { id: '05_timbre_map', title: '音色の地図', desc: '似ていない度合いの表だけから、10 個の合成楽器の地図を作る。設計図の配置はもどってくるか', tags: ['SOUND'] },
+      ] },
+      { no: 'STEP 3', title: '音楽の気分', items: [
+        { id: '06_tempo_mode', title: '速さと長調・短調', desc: '同じ旋律の速さ・調・音域を変えて、快さと覚醒の平面の上を動かす。受けとり方のちがうグループも', tags: ['SOUND'] },
+        { id: '07_expectation', title: '次の音の予想', desc: '小さな曲集で覚えた続き方から次の音を予想し、意外さを波にする。ほどよさの山は模型', tags: ['SOUND'] },
+        { id: '08_harmonic_tension', title: '緊張と解決', desc: '和音の並びの緊張を、山の稜線にする。V から I へ帰ると下がり、肩すかしでは下がりきらない', tags: ['SOUND'] },
+        { id: '09_groove', title: 'ノリ', desc: 'リズムの輪でシンコペーションの量を数える。少なすぎず多すぎずの山は、合成の評価の模型', tags: ['SOUND'] },
+        { id: '10_one_over_f', title: 'ゆらぎと旋律', desc: '3 種類のゆらぎで旋律を作り、傾きをはかる。「1/f だから快い」と言えるかを、合成の実験で確かめる', tags: ['SOUND'] },
+      ] },
+      { no: 'STEP 4', title: 'まわりの音', items: [
+        { id: '11_soundscape', title: '音の風景', desc: '水・風・鳥・車・人の声を混ぜて、快さと出来事の多さの 2 本の軸に置く。風景の絵も音の量で動く', tags: ['SOUND'] },
+        { id: '12_product_sound', title: 'もののたてる音', desc: 'ドアやボタンの音を、消えていく振動の和で作る。高さと余韻で「しっかり・安っぽい」を変える', tags: ['SOUND'] },
+        { id: '13_alert_urgency', title: '急いでいる音', desc: 'くり返しの速さ・高さ・立ち上がりで変わる急ぎ度。知らせの大事さと、音の急ぎ度をそろえる', tags: ['SOUND'] },
+      ] },
+      { no: 'STEP 5', title: 'つくる', items: [
+        { id: '14_mood_path', title: '気分の地図をたどる音楽', desc: '平面に引いた道に沿って、速さ・調・密度・明るさが変わる自動演奏。音ごとに花が咲く', tags: ['SOUND'] },
+        { id: '15_mic_impression', title: 'まわりの音の印象', desc: 'まわりの音の大きさ・重心・ゆらぎを、2 本の軸と音の年輪に。録音せず、ことばも扱わない。マイクなしでも動く', tags: ['MIC'] },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series107/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>

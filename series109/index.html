@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>シリーズ109 感情をとらえる ─ p5.js コード集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000; --fg: #ededed; --muted: #8a8a8a; --dim: #555; --line: #1e1e1e; --panel: #0b0b0b;
+      --accent: #ffc233;
+      --sans: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header { padding: 96px 0 64px; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .eyebrow b { color: var(--accent); font-weight: 600; }
+    h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; margin: 20px 0 20px; }
+    .lead { color: var(--muted); margin: 0 0 36px; max-width: 34em; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font: 600 14px var(--sans); text-decoration: none; border: 1px solid var(--fg); color: var(--fg); background: transparent; cursor: pointer; border-radius: 0; transition: background .15s, color .15s; }
+    .btn:hover { background: var(--fg); color: var(--bg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .btn.primary:hover { background: #fff; border-color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 13px; }
+
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+    .howto div { padding: 28px 20px 28px 0; font-size: 14px; color: var(--muted); }
+    .howto div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto span { display: block; font-family: var(--mono); color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+    .howto b { color: var(--fg); font-weight: 700; }
+    @media (max-width: 720px) { .howto { grid-template-columns: 1fr 1fr; } .howto div:nth-child(3) { padding-left: 0; border-left: none; } }
+
+    .group { margin-top: 72px; }
+    .group-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--fg); }
+    .group-head .no { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.12em; }
+    .group-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .group-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+    details { border-bottom: 1px solid var(--line); }
+    summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 56px 1fr auto 20px; gap: 16px; align-items: center; padding: 20px 0; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover .title { color: var(--accent); }
+    .num { font-family: var(--mono); font-size: 14px; color: var(--dim); }
+    .title { font-weight: 700; font-size: 16px; transition: color .15s; }
+    .desc { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .tags { display: flex; gap: 6px; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid #333; padding: 1px 8px; letter-spacing: 0.06em; }
+    .chev { font-family: var(--mono); color: var(--dim); transition: transform .2s; }
+    details[open] .chev { transform: rotate(45deg); color: var(--accent); }
+    @media (max-width: 640px) { summary { grid-template-columns: 40px 1fr 16px; } .tags { display: none; } }
+
+    .body { padding: 0 0 24px 72px; }
+    @media (max-width: 640px) { .body { padding-left: 0; } }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    pre { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; overflow: auto; max-height: 520px; font: 13px/1.6 var(--mono); color: #d8d8d8; }
+    .copied { background: var(--accent) !important; border-color: var(--accent) !important; color: #000 !important; }
+
+    footer { margin: 96px 0 0; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--dim); font: 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><a href="../" style="text-decoration:none;color:var(--muted)">← SERIES</a> &nbsp;/&nbsp; <b>SERIES 109</b> &nbsp;/&nbsp; Modelling Emotion</div>
+      <h1>感情を<br>とらえる コード集</h1>
+      <p class="lead">感情は、数で表せるだろうか。快・不快と「起きぐあい」の地図、気分のばね、出来事の受けとり方、うつる気分、思い出の点数。そして、顔・声・歩き方・からだの反応・ことばから「わかること」と「わからないこと」。どれも合成のデータと、答えを植えた模型で確かめます。カメラもマイクも使わず、あなたの気持ちを推定することはありません。模型は、すべての人を表すものではありません。</p>
+      <div class="actions">
+        <a class="btn primary" href="https://editor.p5js.org/" target="_blank" rel="noopener">p5.js Web Editor を開く →</a>
+        <a class="btn" id="zip" href="#">ZIP でダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="howto">
+      <div><span>01</span>番号を開いて<b>「コードをコピー」</b></div>
+      <div><span>02</span>エディタの <b>sketch.js</b> を全部消して貼り付け</div>
+      <div><span>03</span>左上の <b>▶</b> で実行</div>
+      <div><span>04</span>どれも<b>一番下の「感情の道具」まで</b>全部コピー。まずキャンバスをクリック。データはすべて合成で、学習用（心理検査ではありません）。カメラもマイクも使わず、あなたの気持ちは推定しません。09 の音は小さめの音量から</div>
+    </div>
+
+    <div id="list"></div>
+
+    <footer>p5.js Interactive Art Workshop — Series 109: Modelling Emotion — MIT License. 自由に改造して使ってください。</footer>
+  </div>
+
+  <script>
+    const REPO = 'r-shibusawa/p5-interactive-art';
+    document.getElementById('zip').href = `https://github.com/${REPO}/archive/refs/heads/main.zip`;
+
+    const GROUPS = [
+      { no: 'STEP 1', title: '感情の地図', items: [
+        { id: '00_circumplex', title: '感情の輪', desc: '気持ちのことばを、快・不快と「起きぐあい」の平面に置く。近いことばは似ていて、向かいのことばは反対' },
+        { id: '01_categories_or_dimensions', title: '箱か、地図か', desc: '気持ちは「箱」で分ける？　「地図」で表す？　箱と箱の境目で、合成の評価者 40 人の答えが割れる' },
+        { id: '02_mixed_feelings', title: 'うれしいのに、さびしい', desc: '卒業の日、引っこしの日。快と不快がいっしょにある気持ちは、1 本のものさしに乗せると消えてしまう' },
+      ] },
+      { no: 'STEP 2', title: '感情は動く', items: [
+        { id: '03_mood_dynamics', title: '気分のばね', desc: '気分は出来事でゆれて、いつもの所へもどる。もどる速さと、ゆらぎの 2 つの数だけの模型' },
+        { id: '04_appraisal', title: '同じ出来事、違う気持ち', desc: '2 匹の灯りの生きものに同じことが起きる。のぞみ・責任・見こみの 3 つの問いから、気持ちのことばが決まる' },
+        { id: '05_contagion', title: '気分はうつる', desc: '町の灯りの気分が、近所へうつっていく。みんなの行き先は、引かれ方の規則で変わる' },
+        { id: '06_peak_end', title: '思い出の点数', desc: '1 日の気分の平均と、思い出の点数はちがう？　「いちばん強い所と終わり」で決まる模型で、順番がひっくり返る' },
+      ] },
+      { no: 'STEP 3', title: '外に出るしるし', items: [
+        { id: '07_face_actions', title: '顔の部品を動かす', desc: '眉・目・ほお・口の動きを番号で書きとめる。これは動きの記録で、気持ちの判定ではない' },
+        { id: '08_context', title: '同じ顔、違う意味', desc: '顔は同じまま、まわりの場面だけを変える。見る人の読み方は、どう変わる？' },
+        { id: '09_voice_prosody', title: '声の調子', desc: '声の高さ・ゆれ・速さ・大きさを変えて鳴らす。元気な声と、いらいらした声は、数にするとそっくり？', tags: ['SOUND'] },
+        { id: '10_body_motion', title: '歩き方の気分', desc: '13 個の点だけの歩く人。歩幅やはずみ、前かがみを変えると、印象が変わる。点をまぜると、人に見えなくなる？' },
+      ] },
+      { no: 'STEP 4', title: 'からだの反応から', items: [
+        { id: '11_skin_conductance', title: '汗のでる反応', desc: 'できごとのあとに、ゆっくり上がってもどる反応。逆にほどいて時刻をさがす。うれしいのか、こわいのかは分からない' },
+        { id: '12_person_dependence', title: '人が変わると当たらない', desc: '同じ人の記録で学べば当たるのに、はじめての人では下がる。ふだんの値で直すと、どこまでもどる？' },
+      ] },
+      { no: 'STEP 5', title: 'ことばと責任', items: [
+        { id: '13_text_sentiment', title: '文の気分を数える', desc: 'ことばの点数表と「〜ない」だけで、短い文の明るさを計算する。皮肉や文脈で、どう間違える？' },
+        { id: '14_error_costs', title: '95 % 正しくても', desc: '95 % 正しい装置でも、まれな状態をさがすと「当たり」の多くが間違い。しきい値と、グループごとの誤りの差' },
+        { id: '15_should_we', title: 'はかるべきか', desc: '感情をはかる 8 つの使いみちを、4 つの問いで並べる。点数は話し合いの出発点で、正解ではない' },
+      ] },
+    ];
+
+    const list = document.getElementById('list');
+    for (const g of GROUPS) {
+      const sec = document.createElement('section');
+      sec.className = 'group';
+      sec.innerHTML = `<div class="group-head"><span class="no">${g.no}</span><h2>${g.title}</h2></div>` +
+        (g.note ? `<p class="group-note">${g.note}</p>` : '');
+      for (const s of g.items) sec.appendChild(makeItem(s));
+      list.appendChild(sec);
+    }
+
+    function makeItem(s) {
+      const path = `sketches/${s.id}/sketch.js`;
+      const d = document.createElement('details');
+      d.innerHTML = `
+        <summary>
+          <span class="num">${s.id.slice(0, 2)}</span>
+          <span><span class="title">${s.title}</span><span class="desc">${s.desc}</span></span>
+          <span class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</span>
+          <span class="chev">+</span>
+        </summary>
+        <div class="body">
+          <div class="toolbar">
+            <button class="btn small primary copy">コードをコピー</button>
+            <a class="btn small" href="sketches/${s.id}/index.html" target="_blank" rel="noopener">動かしてみる ↗</a>
+            <a class="btn small" href="https://github.com/${REPO}/blob/main/series109/${path}" target="_blank" rel="noopener">GitHub</a>
+          </div>
+          <pre><code>読み込み中…</code></pre>
+        </div>`;
+      const code = d.querySelector('code');
+      const btn = d.querySelector('.copy');
+      let text = '';
+      fetch(path)
+        .then(r => r.text())
+        .then(t => { text = t; code.textContent = t; })
+        .catch(() => { code.textContent = '読み込みに失敗しました。「GitHub」から開いてください。'; });
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.textContent = 'コピーしました';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'コードをコピー'; btn.classList.remove('copied'); }, 1500);
+      });
+      return d;
+    }
+  </script>
+</body>
+</html>
