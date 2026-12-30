@@ -21,7 +21,7 @@ function setup() {
   createCanvas(windowWidth, windowHeight);
   pixelDensity(1);
   colorMode(HSB, 360, 100, 100, 100);
-  try { cap = createCapture(VIDEO, { flipped: true }); cap.size(vw, vh); cap.hide(); } catch (e) { useNoise = true; }
+  camOpen();
   bright = new Array(cols * rows).fill(0);
 }
 
@@ -58,7 +58,20 @@ function fmtBig(v) {
   return s[0] + '.' + s.slice(1, 4) + ' × 10^' + (s.length - 1) + '（' + s.length + ' 桁）';
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap = createCapture(VIDEO, { flipped: true }); cap.size(vw, vh); cap.hide(); } catch (e) { useNoise = true; } camWaited = 0; }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(!useNoise);
   background(228, 28, 10);
   if (!useNoise && !(cap && cap.width > 0)) { camWaited += deltaTime; if (camWaited > 4000) useNoise = true; }
   thr = map(mouseX, 0, width, 60, 220, true);

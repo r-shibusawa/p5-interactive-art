@@ -13,7 +13,7 @@ let cap = null, Bgrid = new Float64Array(GW * GH), BG, TR, parts = [], tt = 0, f
 function setup() {
   createCanvas(windowWidth, windowHeight);
   selfTest();
-  cap = createCapture(VIDEO, { flipped: true }); cap.size(160, 120); cap.hide();
+  camOpen();
   BG = createGraphics(GW, GH); BG.pixelDensity(1);
   TR = createGraphics(width, height);
   for (let i = 0; i < NP; i++) parts.push(spawn());
@@ -68,7 +68,20 @@ function move(p, eta, beta, noise, rnd) {
   return q.f;
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { cap = createCapture(VIDEO, { flipped: true }); cap.size(160, 120); cap.hide(); }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(!useTest);
   background(PAL.bg);
   if (frameCount % 3 === 0) { tt += 0.03; updateGrid(); }
   if (showF) { tint(255, 150); image(BG, 0, 0, width, height); noTint(); }

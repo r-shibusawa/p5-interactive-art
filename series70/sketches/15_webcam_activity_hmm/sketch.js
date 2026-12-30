@@ -22,7 +22,7 @@ function setup() {
   createCanvas(windowWidth, windowHeight);
   selfTest();
   act = activityModel(stay); restart();
-  try { cap = createCapture(VIDEO, { flipped: true }); cap.size(CW, CH); cap.hide(); } catch (e) { cap = null; }
+  camOpen();
 }
 function windowResized() { resizeCanvas(windowWidth, windowHeight); }
 function restart() { belief = [1 / 3, 1 / 3, 1 / 3]; rawHist = []; filtHist = []; obsHist = []; }
@@ -48,7 +48,20 @@ function judgeStep(x) {
   for (let h of [obsHist, rawHist, filtHist]) if (h.length > N_HIST) h.shift();
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap = createCapture(VIDEO, { flipped: true }); cap.size(CW, CH); cap.hide(); } catch (e) { cap = null; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   background(...BG);
   let live = camLive(), m = 0;
   if (live) { cap.loadPixels(); if (cap.pixels && cap.pixels.length >= CW * CH * 4) { let g = grayOf(cap.pixels, CW * CH); m = frameDiff(g, prevGray); prevGray = g; } }

@@ -18,7 +18,7 @@ function setup() {
   createCanvas(windowWidth, windowHeight);
   selfTest();
   seedRng(15); resetLearning();
-  try { cap = createCapture(VIDEO, { flipped: true }); cap.size(CAM_W, CAM_H); cap.hide(); } catch (e) { cap = null; }
+  camOpen();
 }
 function resetLearning() { prefs = new Array(ACTS.length).fill(0); rBar = 0; nTrials = 0; rewardLog = []; startTrial(); }
 function probs() { return softmaxArr(prefs, 1); }
@@ -39,7 +39,20 @@ function readMotion() {
   let m = prevGray ? frameDiff(g, prevGray) : 0; prevGray = g; return m;
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap = createCapture(VIDEO, { flipped: true }); cap.size(CAM_W, CAM_H); cap.hide(); } catch (e) { cap = null; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   background(...BG);
   lastMotion = readMotion(); motionSum += lastMotion; trialT++;
   if (trialT >= TRIAL_FRAMES) {          // 1 回おわり → 報酬を計算して学習

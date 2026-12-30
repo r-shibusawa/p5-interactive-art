@@ -19,9 +19,7 @@ function setup() {
   createCanvas(windowWidth, windowHeight);
   colorMode(HSB, 360, 100, 100, 100);
   PAL = [color(38, 45, 95), color(10, 70, 95), color(205, 45, 95), color(140, 40, 85)];
-  cap = createCapture(VIDEO, { flipped: true });
-  cap.size(160, 120);
-  cap.hide();
+  camOpen();
 }
 
 // 対称にした全部の線（回転して増やす）
@@ -57,7 +55,20 @@ function analyse() {
   } else if (curves.every((c) => c.closed)) info += '　（交点が 12 より多いので不変量は省略）';
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { cap = createCapture(VIDEO, { flipped: true }); cap.size(160, 120); cap.hide(); }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   // 背景：カメラ（暗く・色を落として）。使えなければ無地
   background(228, 45, 14);
   if (useCam && cap && cap.width > 0) { tint(0, 0, 100, 35); image(cap, 0, 0, width, height); noTint(); fill(228, 60, 12, 55); noStroke(); rect(0, 0, width, height); }

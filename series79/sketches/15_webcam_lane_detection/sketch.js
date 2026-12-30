@@ -16,7 +16,7 @@ const RHO_MAX = Math.ceil(Math.hypot(IW, IH)), NRHO = 2 * RHO_MAX + 1;
 function setup() {
   createCanvas(windowWidth, windowHeight);
   selfTest();
-  try { cap = createCapture(VIDEO, { flipped: true }); cap.size(IW, IH); cap.hide(); useCam = true; } catch (e) { cap = null; useCam = false; }
+  camOpen();
   img15 = createImage(IW, IH); eimg15 = createImage(IW, IH); himg15 = createImage(NTH, NRHO);
   mini = { y: 0, th: 0, dl: 0, trail: [] };
 }
@@ -77,7 +77,20 @@ function camGray() {                   // カメラ → 160 × 120 の明るさ�
   return g;
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap = createCapture(VIDEO, { flipped: true }); cap.size(IW, IH); cap.hide(); useCam = true; } catch (e) { cap = null; useCam = false; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   background(...BG);
   let src = useCam ? camGray() : null, th = TH_LIST[thSel];
   gray15 = src || synthRoad(millis() / 1000, curve15, gray15 && !src ? gray15 : null);

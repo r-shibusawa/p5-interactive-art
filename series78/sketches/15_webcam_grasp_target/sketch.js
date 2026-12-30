@@ -12,7 +12,7 @@ let cap15 = null, useCam15 = true, bright = true, mu15 = 0.4, openW = 40, drawn 
 function setup() {
   createCanvas(windowWidth, windowHeight);
   selfTest();
-  try { cap15 = createCapture(VIDEO, { flipped: true }); cap15.size(160, 120); cap15.hide(); } catch (e) { cap15 = null; }
+  camOpen();
   view = createImage(IW, IH);
   drawn = defaultShape();
 }
@@ -71,7 +71,20 @@ function analyze(g, wantBright, mu, wmax) {   // 画像 → かたまり → 凸
   return out;
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap15 = createCapture(VIDEO, { flipped: true }); cap15.size(160, 120); cap15.hide(); } catch (e) { cap15 = null; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap15) camHalt(cap15.elt);
+}
+
 function draw() {
+  camSync(useCam15);
   gymFloor();
   hudTitle('カメラで見た物をつかむ：形を取り出し、2 本指のつかみ位置の候補に点数をつける', 'C カメラ ⇔ 手で描く　I 明るい物 ⇔ 暗い物　ドラッグ 形を描く（手で描くとき）　↑↓ 摩擦係数 μ　← → 指が開く幅　S 画面を保存');
   let camG = useCam15 ? grabGray() : null, g = camG || drawnGray(drawn);

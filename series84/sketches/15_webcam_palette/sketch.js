@@ -14,7 +14,7 @@ function setup() {
   createCanvas(windowWidth, windowHeight);
   pixelDensity(1);
   selfTest();
-  try { cap15 = createCapture(VIDEO, { flipped: true }); cap15.size(160, 120); cap15.hide(); } catch (e) { cap15 = null; }
+  camOpen();
   view15 = createImage(GW15, GH15); still15 = stillLife(0);
 }
 function windowResized() { resizeCanvas(windowWidth, windowHeight); }
@@ -59,7 +59,20 @@ function kmStep(pts, km) {                // 1 回：いちばん近い中心の
 }
 function sseOf(pts, cs) { let s = 0; for (let p of pts) s += Math.min(...cs.map((c) => (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2)); return s; }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap15 = createCapture(VIDEO, { flipped: true }); cap15.size(160, 120); cap15.hide(); } catch (e) { cap15 = null; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap15) camHalt(cap15.elt);
+}
+
 function draw() {
+  camSync(useCam15);
   paperBoard();
   hudTitle('カメラから配色を取り出す 📷：OKLab で k-means して ' + KS15[kI15] + ' 色に', 'C カメラ ⇔ 自作の画像　スペース 画像を止める ⇔ 動かす　K 色の数　N 新しい絵　S 画面を保存　（カメラがないときは自作の画像）');
   let src = null, camOk = false;

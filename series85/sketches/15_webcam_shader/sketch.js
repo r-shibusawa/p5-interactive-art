@@ -45,7 +45,7 @@ const AMPS = [0, 0.004, 0.01, 0.02, 0.035];   // ★ 波の強さ
 function setup() {
   createCanvas(windowWidth, windowHeight, WEBGL); pixelDensity(1);
   prog = makeShaderSafe(FS15, (s) => { s.setUniform('uTexAsp', 4 / 3); s.setUniform('uLevels', 4); });
-  try { cap = createCapture(VIDEO); cap.size(640, 480); cap.hide(); } catch (e) { cap = null; }
+  camOpen();
   selfTest();
   newSeed(seedv);
 }
@@ -69,7 +69,20 @@ function newSeed(sd) {                 // 模様を画用紙に描く（カメ�
 }
 function cutCenter() { if (mouseX === 0 && mouseY === 0) return [-0.3, 0.1]; let u = height / 2.4; return [(clampv(mouseX, 0, width) - width / 2) / u, (height / 2 - clampv(mouseY, 0, height)) / u]; }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap = createCapture(VIDEO); cap.size(640, 480); cap.hide(); } catch (e) { cap = null; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   background(...BG);
   tNow += deltaTime / 1000;
   let live = useCam && camReady(), tex = live ? cap : patG, asp = live ? cap.elt.videoWidth / cap.elt.videoHeight : 640 / 480;

@@ -22,7 +22,7 @@ function setup() {
   testPix = makeTestPixels(CW, CH);
   srcImg = createImage(CW, CH); quantImg = createImage(CW, CH); genImg = createImage(GW, GH);
   palette = initPalette(testPix); learnFrom(testPix); startPattern();
-  try { cap = createCapture(VIDEO, { flipped: true }); cap.size(CW, CH); cap.hide(); } catch (e) { cap = null; }
+  camOpen();
 }
 function camLive() { return useCam && cap && cap.width > 0 && cap.elt && cap.elt.readyState >= 2 && cap.elt.videoWidth > 0; }
 // テスト画像：空のグラデーション、太陽、山、しま模様の畑（RGBA の配列）
@@ -85,7 +85,20 @@ function generateRows(lab, gw, y0, y1, hp, vp, fr, w) {
 function startPattern() { genLab = new Int32Array(GW * GH); genRow = 0; waitFrames = 0; }
 function paintLabels(img, lab, n) { img.loadPixels(); for (let i = 0; i < n; i++) { let c = palette[lab[i]] || [0, 0, 0]; img.pixels[4 * i] = c[0]; img.pixels[4 * i + 1] = c[1]; img.pixels[4 * i + 2] = c[2]; img.pixels[4 * i + 3] = 255; } img.updatePixels(); }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap = createCapture(VIDEO, { flipped: true }); cap.size(CW, CH); cap.hide(); } catch (e) { cap = null; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   background(...BG);
   let live = camLive(), px = testPix;
   if (live) { cap.loadPixels(); if (cap.pixels && cap.pixels.length >= CW * CH * 4) px = cap.pixels; }

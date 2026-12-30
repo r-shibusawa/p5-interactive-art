@@ -20,7 +20,7 @@ function setup() {
   recs = GESTURES.map((g) => buildRecognizer(g[1]));
   selfTest();
   layoutRecs();
-  try { cap = createCapture(VIDEO, { flipped: true }); cap.size(CAM_W, CAM_H); cap.hide(); } catch (e) { cap = null; }
+  camOpen();
 }
 function windowResized() { resizeCanvas(windowWidth, windowHeight); layoutRecs(); }
 // ★ 身ぶりの認識 DFA：(L|R|U|D)*(身ぶり) → NFA → DFA → 最小 DFA
@@ -54,7 +54,20 @@ function motionCentroid() {             // フレーム差分の重心（0〜1 �
   return sw > 2000 ? { x: sx / sw / CAM_W, y: sy / sw / CAM_H, amt: sw } : null;
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap = createCapture(VIDEO, { flipped: true }); cap.size(CAM_W, CAM_H); cap.hide(); } catch (e) { cap = null; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   background(...BG);
   hudTitle('身ぶりをオートマトンで認識：' + (camLive() ? 'カメラの前で手を動かそう' : 'マウスを大きく動かそう（カメラなし）'), '1 2 3 図に出す身ぶり　↑↓ 感度 ' + fmtN(sens, 1) + '　C カメラ ⇔ マウス　X 記号の列を消す　S 画面を保存');
   // ---- 動き → 記号

@@ -17,7 +17,7 @@ function setup() {
   createCanvas(windowWidth, windowHeight);
   pixelDensity(1);
   selfTest();
-  try { cap15 = createCapture(VIDEO, { flipped: true }); cap15.size(160, 120); cap15.hide(); useCam15 = true; } catch (e) { cap15 = null; useCam15 = false; }
+  camOpen();
   restart15();
 }
 function windowResized() { resizeCanvas(windowWidth, windowHeight); restart15(); }
@@ -60,7 +60,20 @@ function swirlDir(nx, ny, x, y, cx, cy, mix, sig) {   // マウスのとき：�
 }
 function noiseDir(x, y) { let a = fbm2(x * SC15, y * SC15, 3, 2, 0.5) * 2 * Math.PI * 1.5; return [Math.cos(a), Math.sin(a)]; }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap15 = createCapture(VIDEO, { flipped: true }); cap15.size(160, 120); cap15.hide(); useCam15 = true; } catch (e) { cap15 = null; useCam15 = false; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap15) camHalt(cap15.elt);
+}
+
 function draw() {
+  camSync(useCam15);
   background(...BG);
   hudTitle('カメラが流れを変える 📷：明るさの坂に直角な向き（輪郭に沿う向き）をまぜた流れ場', 'C カメラ ⇔ マウス　↑↓ まぜる強さ　V カメラの画像を見せる　X 消す　N 新しい種　S 画面を保存　（カメラがないときは、マウスが渦の中心）');
   let A = area15, mix = MIXES15[mixI15];

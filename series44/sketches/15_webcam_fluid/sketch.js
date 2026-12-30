@@ -24,9 +24,7 @@ function setup() {
   NY = Math.max(16, Math.round(NX * height / width));
   W2 = NX + 2;
   img = createImage(NX, NY);
-  cap = createCapture(VIDEO, { flipped: true });
-  cap.size(camW, camH);
-  cap.hide();
+  camOpen();
   wipe();
 }
 
@@ -79,9 +77,22 @@ function mouseForces() {
     }
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { cap = createCapture(VIDEO, { flipped: true }); cap.size(camW, camH); cap.hide(); }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
-  camOK = cameraForces(!useMouse);
-  if (!camOK || useMouse) mouseForces();
+  camSync(!useMouse);
+  camOK = !useMouse && cameraForces(true);
+  if (!camOK) mouseForces();
 
   stepVelocity(); // ナヴィエ・ストークス方程式を 1 歩（道具の中）
   for (let d of [dyeR, dyeG, dyeB]) { tmp.set(d); advect(0, d, tmp, u, v); for (let k = 0; k < d.length; k++) d[k] *= fade; }
@@ -100,7 +111,7 @@ function draw() {
 
   noStroke(); fill(215, 60, 8, 78); rect(0, 0, width, 76);
   fill(0, 0, 100); textSize(18);
-  text((camOK && !useMouse ? 'カメラの前で手を動かそう（動いたマス ' + moved + '）' : 'マウスをドラッグしてかき混ぜる' + (camOK ? '' : '（カメラが使えません。アドレスバーで許可）')) + '　V 映像　M マウス　C 消す', 20, 34);
+  text((camOK && !useMouse ? 'カメラの前で手を動かそう（動いたマス ' + moved + '）' : 'マウスをドラッグしてかき混ぜる' + (useMouse ? '' : '（カメラが使えません。アドレスバーで許可）')) + '　V 映像　M マウス　C 消す', 20, 34);
   fill(0, 0, 75); textSize(15);
   text('ナヴィエ・ストークス方程式 ∂u/∂t + (u·∇)u = −∇p/ρ + ν∇²u + f の外力 f を、映像の動きから作る　力 ' + nf(forceGain, 1, 2) + '（上下キー）　感度 ' + sense + '（左右キー）', 20, 60);
 }

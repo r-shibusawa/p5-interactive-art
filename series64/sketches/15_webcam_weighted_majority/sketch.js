@@ -15,7 +15,7 @@ let lastDet = null, cap, srcImg, outImg, thumbs = [], wts, detMiss, algMiss = 0,
 
 function setup() {
   createCanvas(windowWidth, windowHeight); textWrap(CHAR); pixelDensity(1);
-  cap = createCapture(VIDEO, { flipped: true }); cap.size(CW, CH); cap.hide();
+  camOpen();
   srcImg = createImage(CW, CH); outImg = createImage(CW, CH); for (let k = 0; k < NDET; k++) thumbs.push(createImage(CW, CH));
   selfTest(); resetWeights();
 }
@@ -71,7 +71,20 @@ function teachAt(det, i, truth) {
   clicks.push({ i, truth, t: millis() }); if (clicks.length > 40) clicks.shift();
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { cap = createCapture(VIDEO, { flipped: true }); cap.size(CW, CH); cap.hide(); }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   background(...BG_COL);
   tFrame++;
   let { px, live } = currentPixels(), det = detectAll(px, prevLum, bgModel);

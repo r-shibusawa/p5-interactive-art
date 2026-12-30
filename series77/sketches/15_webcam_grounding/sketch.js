@@ -20,7 +20,7 @@ let cap = null, useCam = false, on15 = [true, false, false, false, true, false],
 function setup() {
   createCanvas(windowWidth, windowHeight);
   selfTest();
-  try { cap = createCapture(VIDEO, { flipped: true }); cap.size(160, 120); cap.hide(); useCam = true; } catch (e) { cap = null; useCam = false; }
+  camOpen();
   view15 = createImage(CW, CH);
 }
 function windowResized() { resizeCanvas(windowWidth, windowHeight); }
@@ -54,7 +54,20 @@ function patchKeys(px) {                 // 各パッチのキー（6 つ）
 function queryOf(sel) { let q = [0, 0, 0, 0, 0, 0]; sel.forEach((s, i) => { if (s) for (let j = 0; j < 6; j++) q[j] += WORDS15[i].q[j]; }); return q; }
 function attnMap(keysP, q, temp) { let z = keysP.map((k) => k.reduce((s, v, j) => s + v * q[j], 0) / temp), m = Math.max(...z), e = z.map((v) => Math.exp(v - m)), s = sumOf(e); return e.map((v) => v / s); }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap = createCapture(VIDEO, { flipped: true }); cap.size(160, 120); cap.hide(); useCam = true; } catch (e) { cap = null; useCam = false; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   whiteboard();
   hudTitle('カメラで見て、言葉で指す：単語のクエリとパッチのキーの内積 → 注意の熱マップ', '1〜6 単語をつける ⇔ はずす　↑↓ 温度　C カメラ ⇔ 合成画像　S 画面を保存　（単語のクエリは手で決めたもの：おもちゃ版）');
   let camPx = useCam ? grabCam() : null; synthPhase += 0.02;

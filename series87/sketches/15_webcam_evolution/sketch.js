@@ -12,7 +12,7 @@ function setup() {
   createCanvas(windowWidth, windowHeight); pixelDensity(1);
   selfTest();
   rast15 = new Float32Array(CW15 * CH15 * 3); tbuf15 = makeBuf(CW15, CH15); cbuf15 = makeBuf(CW15, CH15);
-  try { cap15 = createCapture(VIDEO, { flipped: true }); cap15.size(64, 48); cap15.hide(); } catch (e) { cap15 = null; }
+  camOpen();
   tgt15 = stillLife(CW15, CH15, 1); restart15();
 }
 function windowResized() { resizeCanvas(windowWidth, windowHeight); }
@@ -43,7 +43,20 @@ function grabTarget() {                 // カメラ 64 × 48 → 2 × 2 の平�
   tgt15 = t; return true;
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap15 = createCapture(VIDEO, { flipped: true }); cap15.size(64, 48); cap15.hide(); } catch (e) { cap15 = null; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap15) camHalt(cap15.elt);
+}
+
 function draw() {
+  camSync(useCam15);
   greenBoard();
   hudTitle('カメラ画像に近づける：円 60 個を、(1 + 1) 進化で目標の画像に近づける', 'C カメラ ⇄ 静物　スペース 止める・動かす　↑↓ 1 コマの試行の数　R 最初から　S 保存');
   let live = grabTarget();

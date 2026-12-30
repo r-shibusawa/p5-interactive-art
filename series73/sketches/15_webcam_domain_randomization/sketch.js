@@ -13,7 +13,6 @@ let cap = null, useCam = false, strength = 1, src = null, augs = [], tune = null
 function setup() {
   createCanvas(windowWidth, windowHeight);
   selfTest();
-  try { cap = createCapture(VIDEO, { flipped: true }); cap.size(160, 120); cap.hide(); } catch (e) { cap = null; }
   for (let i = 0; i < 10; i++) viewImgs.push(createImage(IMG_W, IMG_H));
   startTuning(); newAugs();
 }
@@ -84,7 +83,20 @@ function newAugs() {
 }
 function toImage(img, px) { img.loadPixels(); for (let i = 0, p = 0; p < IMG_W * IMG_H; i += 3, p++) { img.pixels[p * 4] = px[i]; img.pixels[p * 4 + 1] = px[i + 1]; img.pixels[p * 4 + 2] = px[i + 2]; img.pixels[p * 4 + 3] = 255; } img.updatePixels(); }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = false;   // いまカメラを動かしているか
+function camOpen() { try { cap = createCapture(VIDEO, { flipped: true }); cap.size(160, 120); cap.hide(); } catch (e) { cap = null; useCam = false; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   blueprint(); tuneWork(4);
   if (useCam && frameCount % 20 === 0) newAugs();
   hudTitle('見た目のランダム化：色・明るさ・ノイズ・ぼかしを変えても「赤い物」を見つける', 'スペース 別のランダム化　C カメラ ⇔ 合成画像　↑↓ ランダム化の強さ　T しきい値を決め直す　S 保存');

@@ -12,13 +12,26 @@ let sweeps = 30, view = 3, nLines = 60, useCam = true, cap, test, Vg, rho, img, 
 function setup() {
   createCanvas(windowWidth, windowHeight);
   pixelDensity(1);
-  cap = createCapture(VIDEO, { flipped: true }); cap.size(GW, GH); cap.hide();
+  camOpen();
   Vg = new Float64Array(GW * GH); rho = new Float64Array(GW * GH); img = createImage(GW, GH);
   test = makeTestImage();
   selfTest();
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { cap = createCapture(VIDEO, { flipped: true }); cap.size(GW, GH); cap.hide(); }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   background(14, 18, 26);
   let live = useCam && cap && cap.width > 0 && cap.elt.readyState >= 2 && cap.elt.videoWidth > 0, src = test;
   if (live) { cap.loadPixels(); if (cap.pixels.length >= GW * GH * 4) src = cap.pixels; else live = false; }

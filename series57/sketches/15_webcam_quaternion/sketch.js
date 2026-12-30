@@ -15,7 +15,7 @@ function setup() {
   qObj = qMul(qAxisAngle([1, 0, 0], 0.35), qAxisAngle([0, 1, 0], -0.6));
   buf = createGraphics(CAP_W, CAP_H); buf.pixelDensity(1);
   testImg = createGraphics(CAP_W, CAP_H); testImg.pixelDensity(1); makeTestImage();
-  try { cap = createCapture(VIDEO, { flipped: true }); cap.size(CAP_W, CAP_H); cap.hide(); } catch (e) { cap = null; }
+  camOpen();
   textureMode(NORMAL);
 }
 function makeTestImage() {             // カメラがないときの画像：色相の輪と灰色の帯
@@ -40,7 +40,20 @@ function rotateColors() {
   return src === cap;
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap = createCapture(VIDEO, { flipped: true }); cap.size(CAP_W, CAP_H); cap.hide(); } catch (e) { cap = null; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   background(14, 16, 30);
   sc = Math.min(width, height) * 0.2;
   if (autoCol) colAng = (colAng + 0.02) % (4 * Math.PI);

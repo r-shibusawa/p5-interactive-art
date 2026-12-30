@@ -15,7 +15,7 @@ function setup() {
   createCanvas(windowWidth, windowHeight);
   selfTest();
   loadFigure8();
-  try { cap = createCapture(VIDEO, { flipped: true }); cap.size(CAM_W, CAM_H); cap.hide(); } catch (e) { cap = null; }
+  camOpen();
 }
 function windowResized() { resizeCanvas(windowWidth, windowHeight); }
 function camLive() { return useCam && cap && cap.width > 0 && cap.elt && cap.elt.readyState >= 2 && cap.elt.videoWidth > 0; }
@@ -63,7 +63,20 @@ function runDmp(dm, st, tEnd) {
 function learnDemo(pts) { demoXY = resample(pts, NS); wts = fitDmp(demoXY, nBasis); startPt = demoXY[0].slice(); replay(); }
 function replay() { repro = runDmp(wts, startPt, T_END); playK = 0; }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap = createCapture(VIDEO, { flipped: true }); cap.size(CAM_W, CAM_H); cap.hide(); } catch (e) { cap = null; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   background(...BG);
   hudTitle('カメラでしぐさをまねる：動きの素（DMP）で形を覚える', 'スペース 記録 ' + (recording ? '中（もう一度で終了）' : '開始') + '　クリック（右）始点を変える　P もう一度　↑↓ 山の数 ' + nBasis + '　C ' + (camLive() ? 'カメラ' : 'マウス') + '　R 8 の字　S 保存');
   let bs = Math.min((width - 120) / 2, height - 230);

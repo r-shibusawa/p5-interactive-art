@@ -17,7 +17,7 @@ function setup() {
   createCanvas(windowWidth, windowHeight);
   pixelDensity(1);
   selfTest();
-  try { cap15 = createCapture(VIDEO, { flipped: true }); cap15.size(160, 120); cap15.hide(); } catch (e) { cap15 = null; useCam15 = false; }
+  camOpen();
   img15 = createImage(SW15, SH15);
   seedRng(1515);
   if (!useCam15) prefill15();
@@ -69,7 +69,20 @@ function grabCam15() {                     // カメラの画像 → 枠の中�
   return c ? s / c : null;
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap15 = createCapture(VIDEO, { flipped: true }); cap15.size(160, 120); cap15.hide(); } catch (e) { cap15 = null; useCam15 = false; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap15) camHalt(cap15.elt);
+}
+
 function draw() {
+  camSync(useCam15);
   screenBg();
   hudTitle('カメラで脈波をさがす：顔の緑の明るさのゆれ → 0.7〜3 Hz → スペクトルの山', 'C カメラ ／ 合成映像（今：' + (useCam15 ? 'カメラ' : '合成映像') + '）　↑↓ 合成映像の脈 = ' + bpmSet15 + ' 回/分　E 色の変化を 50 倍に（' + (boost15 ? 'ON' : 'OFF') + '）　S 画像を保存　📷 画像はブラウザの中だけ');
   let t = millis() / 1000, vx = 70, vy = 130, vw = 400, vh = 300, gv = null;

@@ -15,7 +15,7 @@ let cap15 = null, useCam15 = true, frozen15 = false, spI15 = 1, seed15 = 1, gray
 function setup() {
   createCanvas(windowWidth, windowHeight);
   selfTest();
-  try { cap15 = createCapture(VIDEO, { flipped: true }); cap15.size(160, 120); cap15.hide(); } catch (e) { cap15 = null; }
+  camOpen();
   still15 = stillLife(seed15);
 }
 function windowResized() { resizeCanvas(windowWidth, windowHeight); }
@@ -69,7 +69,20 @@ function clipBox(x1, y1, x2, y2, w, h) {  // 線分を枠 0〜w, 0〜h で切る
   return u0 < u1 ? [x1 + u0 * dx, y1 + u0 * dy, x1 + u1 * dx, y1 + u1 * dy] : null;
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap15 = createCapture(VIDEO, { flipped: true }); cap15.size(160, 120); cap15.hide(); } catch (e) { cap15 = null; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap15) camHalt(cap15.elt);
+}
+
 function draw() {
+  camSync(useCam15);
   paperBoard();
   hudTitle('カメラ画像をプロッタの線で 📷：暗いところほど、向きの違う線を重ねる', 'C カメラ ⇔ 自作の静物画　↑↓ 線の間隔　F 止める　N 静物の並びを変える　S 画像を保存　（カメラがなくても静物画で動く）');
   if (!frozen15 && (frameCount % 4 === 1 || !gray15)) {   // 4 コマに 1 回、画像を取り直して線を計算

@@ -14,7 +14,7 @@ let cap15 = null, useCam15 = false, prev15 = null, motion15 = null, thI = 1, zwI
 function setup() {
   createCanvas(windowWidth, windowHeight);
   selfTest();
-  try { cap15 = createCapture(VIDEO, { flipped: true }); cap15.size(160, 120); cap15.hide(); useCam15 = true; } catch (e) { cap15 = null; useCam15 = false; }
+  camOpen();
   view15 = createImage(GW15, GH15); motion15 = new Float64Array(GW15 * GH15); rob15 = newRob15();
 }
 function windowResized() { resizeCanvas(windowWidth, windowHeight); }
@@ -48,7 +48,20 @@ function robStep(r, f) {                 // 止まったら、QUIET コマ続け
   r.ang += 0.03 * r.speed;
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap15 = createCapture(VIDEO, { flipped: true }); cap15.size(160, 120); cap15.hide(); useCam15 = true; } catch (e) { cap15 = null; useCam15 = false; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap15) camHalt(cap15.elt);
+}
+
 function draw() {
+  camSync(useCam15);
   navyBoard();
   hudTitle('カメラで安全ゾーン 📷：フレーム差分で動く人を見つけ、ゾーンに入ったらロボットが減速・停止', 'C カメラ ⇔ マウス　↑↓ 差のしきい値　← → ゾーンの幅　S 画面を保存　R 最初から　（カメラがないときは、マウスで動かす丸が人）');
   let vx = 40, vy = 110, vw = 640, vh = 480;

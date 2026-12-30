@@ -20,9 +20,7 @@ let names = ['', 'ねじり', 'うずまき', '円の反転', 'メビウス変�
 function setup() {
   createCanvas(windowWidth, windowHeight);
   pixelDensity(1);
-  cap = createCapture(VIDEO, { flipped: true });
-  cap.size(SW, SH);
-  cap.hide();
+  camOpen();
   src = createGraphics(SW, SH); src.pixelDensity(1);
   out = createImage(OW, OH);
   pattern = makePattern();
@@ -58,7 +56,20 @@ function warp(x, y, dir) {
   return [cx + dx * s, cy + dy * s];
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { cap = createCapture(VIDEO, { flipped: true }); cap.size(SW, SH); cap.hide(); }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(!usePattern);
   background(20);
   let ready = !usePattern && cap && cap.width > 0 && cap.elt && cap.elt.readyState >= 2;
   if (ready) src.image(cap, 0, 0, SW, SH); else src.image(pattern, 0, 0, SW, SH);

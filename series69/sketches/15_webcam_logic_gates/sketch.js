@@ -16,7 +16,7 @@ function setup() {
   createCanvas(windowWidth, windowHeight);
   fml = parseFormula(src).f;
   selfTest();
-  try { cap = createCapture(VIDEO, { flipped: true }); cap.size(CAM_W, CAM_H); cap.hide(); } catch (e) { cap = null; }
+  camOpen();
 }
 function windowResized() { resizeCanvas(windowWidth, windowHeight); }
 function camLive() { return useCam && cap && cap.width > 0 && cap.elt && cap.elt.readyState >= 2 && cap.elt.videoWidth > 0; }
@@ -34,7 +34,20 @@ function envNow() { return { p: regionOn[0], q: regionOn[1], r: regionOn[2], s: 
 function rowIndex(st) { return (st[0] ? 8 : 0) + (st[1] ? 4 : 0) + (st[2] ? 2 : 0) + (st[3] ? 1 : 0); }   // 真理値表の行（p が上の桁）
 function setFormula(s) { let o = parseFormula(s); if (o.error) return o.error; let extra = fmlVars(o.f).filter((v) => 'pqrs'.indexOf(v) < 0); if (extra.length) return '変数は p q r s だけ'; src = fmlStr(o.f); fml = o.f; visited = new Set(); return ''; }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap = createCapture(VIDEO, { flipped: true }); cap.size(CAM_W, CAM_H); cap.hide(); } catch (e) { cap = null; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   background(...BG);
   hudTitle('カメラで論理：' + (camLive() ? (senseMode === 'motion' ? '4 つの領域で手を動かそう' : '4 つの領域を明るく / 暗くしよう') : '領域をクリックで切りかえ（カメラなし）'),
     'Tab 式を編集　↑↓ お手本　← → しきい値 ' + thr + '　M 動き ⇔ 明るさ（いま：' + (senseMode === 'motion' ? '動き' : '明るさ') + '）　C カメラ ⇔ マウス　R やり直し　S 保存');

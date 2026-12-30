@@ -13,7 +13,7 @@ let cap, testPix, outImg, srcImg, f, tmp, res, opMode = 1, sizeS = 4, thr = 150,
 
 function setup() {
   createCanvas(windowWidth, windowHeight); textWrap(CHAR); pixelDensity(1);
-  cap = createCapture(VIDEO, { flipped: true }); cap.size(CW, CH); cap.hide();
+  camOpen();
   outImg = createImage(CW, CH); srcImg = createImage(CW, CH); testPix = makeTestImage();
   f = new Float64Array(CW * CH); tmp = new Float64Array(CW * CH); res = new Float64Array(CW * CH);
   selfTest();
@@ -43,7 +43,20 @@ function distanceSq(mask, dst, W, H, R, scratch) {           // mask 1 のマス
   morph2d(g, dst, W, H, R, 1, false, scratch);
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { cap = createCapture(VIDEO, { flipped: true }); cap.size(CW, CH); cap.hide(); }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   background(22, 22, 28);
   let live = useCam && cap && cap.width > 0 && cap.elt.readyState >= 2 && cap.elt.videoWidth > 0, px = testPix;
   if (live) { cap.loadPixels(); if (cap.pixels.length >= CW * CH * 4) px = cap.pixels; }

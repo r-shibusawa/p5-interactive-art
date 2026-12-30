@@ -13,7 +13,7 @@ let head = { pan: 0, tilt: 0 }, seen = [0.5, 0.5], lagBox, hist = [], found = fa
 function setup() {
   createCanvas(windowWidth, windowHeight);
   selfTest();
-  try { cap = createCapture(VIDEO, { flipped: true }); cap.size(CW, CH); cap.hide(); } catch (e) { cap = null; }
+  camOpen();
   seedRng(715); lagBox = lagNew(0, [0, 0]);
 }
 function windowResized() { resizeCanvas(windowWidth, windowHeight); }
@@ -32,7 +32,20 @@ function targetAngles(p) { return [(p[0] - 0.5) * 2 * FOV_PAN, (p[1] - 0.5) * 2 
 function headStep(hd, err, k, dt) { hd.pan += clampv(k * err[0], -4, 4) * dt; hd.tilt += clampv(k * err[1], -4, 4) * dt; }
 function errOf(hd, goal) { return [goal[0] - hd.pan, goal[1] - hd.tilt]; }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap = createCapture(VIDEO, { flipped: true }); cap.size(CW, CH); cap.hide(); } catch (e) { cap = null; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   background(...BG);
   let live = camLive(), p = null;
   if (live) { cap.loadPixels(); if (cap.pixels && cap.pixels.length >= CW * CH * 4) p = findTarget(cap.pixels, CW, CH, trackRed); }

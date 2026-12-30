@@ -11,7 +11,7 @@ let attrAt = [], cap, testImg, lum, prevLum, objs = [], concepts = [], CLt = nul
 
 function setup() {
   createCanvas(windowWidth, windowHeight); pixelDensity(1);
-  cap = createCapture(VIDEO, { flipped: true }); cap.size(CW, CH); cap.hide();
+  camOpen();
   testImg = createImage(CW, CH); lum = new Float32Array(CW * CH); prevLum = new Float32Array(CW * CH);
   selfTest();
 }
@@ -51,7 +51,20 @@ function testPixels(t) {               // テスト画像：明暗のグラデ�
   return a;
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { cap = createCapture(VIDEO, { flipped: true }); cap.size(CW, CH); cap.hide(); }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   background(18, 20, 44);
   live = useCam && cap && cap.width > 0 && cap.elt.readyState >= 2 && cap.elt.videoWidth > 0;
   let px = null;

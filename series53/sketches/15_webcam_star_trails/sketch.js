@@ -15,7 +15,7 @@ let cap, test, trailR, trailG2, trailB, out, theta = 0, pole = [0.5, 0.18];     
 function setup() {
   createCanvas(windowWidth, windowHeight);
   pixelDensity(1);
-  cap = createCapture(VIDEO, { flipped: true }); cap.size(CW, CH); cap.hide();
+  camOpen();
   trailR = new Float32Array(TW * TH); trailG2 = new Float32Array(TW * TH); trailB = new Float32Array(TW * TH);
   out = createImage(TW, TH);
   test = makeTestImage();
@@ -26,7 +26,20 @@ function lum(r, g, b) { return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; }
 function hoursOf(deg) { return (deg / 360) * SIDEREAL_H; }
 function clearTrails() { trailR.fill(0); trailG2.fill(0); trailB.fill(0); theta = 0; }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { cap = createCapture(VIDEO, { flipped: true }); cap.size(CW, CH); cap.hide(); }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   background(0);
   let live = useCam && cap && cap.width > 0 && cap.elt.readyState >= 2 && cap.elt.videoWidth > 0, src = test;
   if (live) { cap.loadPixels(); if (cap.pixels.length >= CW * CH * 4) src = cap.pixels; else live = false; }

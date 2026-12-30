@@ -16,7 +16,7 @@ let obs = [0.05, 0.0], demoW = null, demoC = null, cnet, copt, steps = 0, lossAc
 function setup() {
   createCanvas(windowWidth, windowHeight);
   selfTest();
-  try { cap = createCapture(VIDEO, { flipped: true }); cap.size(160, 120); cap.hide(); } catch (e) { cap = null; }
+  camOpen();
   rebuild();
 }
 function windowResized() { resizeCanvas(windowWidth, windowHeight); }
@@ -70,7 +70,20 @@ function regen() { drawnW = generate(obs[0], obs[1], NDRAW, cnet); regenAt = fra
 function wx(x) { return wv.ox + x * wv.s; }
 function wy(y) { return wv.oy - y * wv.s; }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap = createCapture(VIDEO, { flipped: true }); cap.size(160, 120); cap.hide(); } catch (e) { cap = null; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   paper();
   trainSome(STEPS_PER_FRAME);
   let S = Math.min(height - 160, width * 0.5); wv = { ox: 40 + S / 2, oy: 110 + S / 2, s: S / 2.6 };

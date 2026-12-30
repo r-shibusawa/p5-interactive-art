@@ -12,7 +12,7 @@ let cap, useCam = true, kNum = 6, wPos = 0.6, feat, lab, prevLab, centers = [], 
 
 function setup() {
   createCanvas(windowWidth, windowHeight); textWrap(CHAR); pixelDensity(1);
-  cap = createCapture(VIDEO, { flipped: true }); cap.size(CW, CH); cap.hide();
+  camOpen();
   feat = new Float32Array(CW * CH * NF); lab = new Int32Array(CW * CH); prevLab = new Int32Array(CW * CH).fill(-1);
   outImg = createImage(CW, CH); srcImg = createImage(CW, CH);
   selfTest(); seedRng(15); fillFeatures(testImage(0, 0), feat, wPos); centers = segInit(feat, kNum);
@@ -43,7 +43,20 @@ function setPositionWeight(w) {        // 位置の重みを変えたら、中�
   centers = centers.map((c) => [c[0], c[1], c[2], wPos > 0 ? (c[3] * w) / wPos : (w * 255) / 2, wPos > 0 ? (c[4] * w) / wPos : (w * 255) / 2]); wPos = w;
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { cap = createCapture(VIDEO, { flipped: true }); cap.size(CW, CH); cap.hide(); }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   background(22, 24, 34);
   let live = useCam && cap && cap.width > 0 && cap.elt.readyState >= 2 && cap.elt.videoWidth > 0, px = null;
   if (live) { cap.loadPixels(); if (cap.pixels.length >= CW * CH * 4) px = cap.pixels; }

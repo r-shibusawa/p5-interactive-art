@@ -13,7 +13,7 @@ let cap = null, useCam = true, modeIdx = 0, prevF = null, curF = null, predF = n
 function setup() {
   createCanvas(windowWidth, windowHeight);
   selfTest();
-  try { cap = createCapture(VIDEO, { flipped: true }); cap.size(160, 120); cap.hide(); } catch (e) { cap = null; }
+  camOpen();
   for (let i = 0; i < 4; i++) viewIms.push(createImage(GW, GH));
   restart();
 }
@@ -51,7 +51,20 @@ function takeFrame() {
   if (prevF) predF = predictNext(curF, prevF, kUse());
 }
 
+// ---- カメラの開始と停止。切りかえると本当にカメラが止まり（ランプも消える）、もどすと開き直す
+let camNow = true;   // いまカメラを動かしているか
+function camOpen() { try { cap = createCapture(VIDEO, { flipped: true }); cap.size(160, 120); cap.hide(); } catch (e) { cap = null; } }
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
+}
+function camSync(on) {                  // 使う・使わないが変わったときだけ、開くか止める
+  if (on === camNow) return;
+  camNow = on; if (on) camOpen(); else if (cap) camHalt(cap.elt);
+}
+
 function draw() {
+  camSync(useCam);
   tankBg();
   hudTitle('カメラの次の瞬間を予測 📷：直前の動きから次のコマを予測し、予測できない動きを光らせる', 'C カメラ ⇔ 合成画像（マウスで丸が動く）　↑↓ 予測の方法　S 保存');
   if (frameCount % EVERY === 0) takeFrame();

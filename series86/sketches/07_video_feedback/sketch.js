@@ -84,7 +84,7 @@ function draw() {
   drawSelfTest();
 }
 function keyPressed() {
-  if (key === '1' || key === '2' || key === '3') { src7 = Number(key); if (src7 === 3 && !camOn) camToggle(); }
+  if (key === '1' || key === '2' || key === '3') { src7 = Number(key); if ((src7 === 3) !== camOn) camToggle(); }
   if (key === LEFT_ARROW) rot7 = Math.max(-8, rot7 - 1);
   if (key === RIGHT_ARROW) rot7 = Math.min(8, rot7 + 1);
   if (key === UP_ARROW) zoom7 = Math.min(1.08, Math.round((zoom7 + 0.01) * 100) / 100);
@@ -255,6 +255,11 @@ let camEl = null, camOn = false, camCanvas = null;
 function camToggle() {
   camOn = !camOn;
   if (camOn && !camEl) { try { camEl = createCapture(VIDEO, { flipped: true }); camEl.size(320, 240); camEl.hide(); } catch (e) { camEl = null; } }
+  if (!camOn && camEl) { camHalt(camEl.elt); camEl = null; }   // オフにしたら、本当にカメラを止める（ランプも消える）
+}
+function camHalt(el) {                  // 映像の流れを止める。許可を待っている間なら、届いたときに止める
+  let halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); };
+  halt(); if (el) { el.addEventListener('loadedmetadata', halt); el.remove(); }
 }
 function camReady() { if (!camOn || !camEl || !camEl.elt) return false; let v = camEl.elt; return v.readyState >= 2 && v.videoWidth > 0; }
 function camGrab(W, H) {               // カメラ → W × H の RGBA（鏡のように左右反転、まん中を切り抜き）。使えないときは null
