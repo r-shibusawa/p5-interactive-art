@@ -21,7 +21,7 @@ function windowResized() { resizeCanvas(windowWidth, windowHeight); }
 function restart09() { rest09 = 1.6; low09 = 0.25; seed09 = 1; chaos09 = false; if (audioCtx) hushAll(); fresh09(); }
 function fresh09() { tale09 = story09(seed09); run09 = listen09(tale09, rest09, low09, chaos09 ? seed09 : 0); clock09 = 0; nod09 = -9; mine09 = []; shown09 = 0; stats09 = null; }
 
-// ---- 合成の話：句（1〜2.4 秒）と間。句の終わりの前 0.3 秒は低い声。12 句のあと、聞き手の番、そしてもう少し話す
+// ---- 合成の話：句（1〜2.4 秒）と間。句の終わりの前 0.3 秒は低い声。9 句のあと、聞き手の番、そしてもう少し話す
 function story09(seed) {
   rngPush(seed * 41 + 9); let f = [], good = [], say1 = (n) => { for (let k = 0; k < n; k++) { let L = rndRange(1, 2.4), m = Math.round(L / DT09), w = rndRange(0, 6), dip = rnd() < 0.8; for (let i = 0; i < m; i++) { let t = i * DT09, left = L - t, u = 0.72 - 0.34 * (t / L) + 0.1 * Math.sin(t * 7 + w) + 0.02 * randn(); if (dip && left < 0.32) u = 0.1 + 0.02 * randn(); f.push({ who: 0, u: clampv(u, 0, 1) }); } good.push(f.length * DT09 - 0.05); let p = Math.round(rndRange(0.12, 0.6) / DT09); for (let i = 0; i < p; i++) f.push({ who: 0, u: -1 }); } };
   say1(9); let own = [f.length * DT09, f.length * DT09 + OWN09]; for (let i = 0; i < OWN09 / DT09; i++) f.push({ who: 1, u: 0.5 + 0.2 * Math.sin(i * 0.12) }); say1(4); rngPop(); return { f, good, own, T: f.length * DT09 };   // u = 声の高さ（0 低い〜1 高い）、−1 = 黙っている
