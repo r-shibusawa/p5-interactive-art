@@ -42,7 +42,7 @@ function torque15(b) { return b.a.m * (0 - b.p) + b.b.m * (b.L - b.p) + 0.15 * (
 
 function draw() {
   let dt = frameSec(); clock15 += dt; play15 += dt * 3.2; swing15 += (0.35 - swing15) * dt * 0.4; spin15 += dt * swing15; if (play15 > work15.T + 26 && autoOn) { turn15 = (turn15 + 1) % 4; knob15 = LOOK15[turn15].slice(); if (turn15 === 0) seed15++; make15(); }
-  let fin = work15.bars.filter((b) => play15 >= b[2]); if (fin.length > heard15) { fin.slice(heard15).sort((a, b) => a[2] - b[2]).forEach((b) => knock15(b)); heard15 = fin.length; } let h = height - 130, b = [30, 82, width * 0.62, h]; woodBg(); hudTitle('二人組の工房', '← → つまみを動かす　↑↓ つまみをえらぶ　N 別の木　クリック ゆらす　Q 音　A 自動　R はじめから　S 画像を保存');
+  let fin = work15.bars.filter((b) => play15 >= b[2]).sort((a, b) => a[2] - b[2]); if (fin.length > heard15) { fin.slice(heard15).forEach((b) => knock15(b)); heard15 = fin.length; } let h = height - 130, b = [30, 82, width * 0.62, h]; woodBg(); hudTitle('二人組の工房', '← → つまみを動かす　↑↓ つまみをえらぶ　N 別の木　クリック ゆらす　Q 音　A 自動　R はじめから　S 画像を保存');
   clipBox(...b, 10, () => scene15(b)); side15(b[0] + b[2] + 20, 82, width - b[2] - 80, h); soundBadge(); autoBadge(); drawSelfTest();
 }
 function done15(i) { return play15 >= work15.en[i]; }
