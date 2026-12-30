@@ -33,7 +33,7 @@ function best00(form, C) { let b = null; for (let i = 0; i <= 20; i++) for (let 
 
 function draw() {
   let dt = frameSec(), t = millis() / 1000; clock00 += dt;
-  if (autoOn) { let c = Math.floor(clock00 / 8) % 6, u = (clock00 % 8) / 8, f = c >> 1; if (look00.form !== f || in00 !== 0) { look00.form = f; clear00(); } let b = best00(f, INSIDE00[0][1]), g = c % 2 ? smooth01(u * 3) : 0; look00.eye = 0.9 + (b.eye - 0.9) * g; look00.mv = 0.8 + (b.mv - 0.8) * g; }
+  if (autoOn) { let c = Math.floor(clock00 / 8) % 6, u = (clock00 % 8) / 8, f = c >> 1; if (look00.form !== f || in00 !== 0) { look00.form = f; in00 = 0; clear00(); } let b = best00(f, INSIDE00[0][1]), g = c % 2 ? smooth01(u * 3) : 0; look00.eye = 0.9 + (b.eye - 0.9) * g; look00.mv = 0.8 + (b.mv - 0.8) * g; }
   wait00 -= dt; if (wait00 <= 0) { wait00 = 1.5; come00(); } for (let p of folk00) p.t += dt; folk00 = folk00.filter((p) => p.t < 7);
   townBg(); hudTitle('ロボットの見た目を選ぶ', '1〜3 形　← → 目の大きさ　↑↓ 動きの多さ　N 中身（できること）をかえる　B いちばんよい見た目に　地図をクリックでも選べる　A 自動　R はじめから　S 画像を保存');
   let W = width - 60, lw = W * 0.6, h = height - 124; street00(30, 84, lw, h, t); side00(48 + lw, 84, W - lw - 18, h); autoBadge(); drawSelfTest();
