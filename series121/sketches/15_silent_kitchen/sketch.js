@@ -17,11 +17,11 @@ const JOB15 = [                           // ★ 手順：[名前, 場所, 秒, 
   ['汁をよそう', 2, 2, [3, 4]], ['青菜を洗う', 0, 2, []], ['青菜を切る', 1, 2.5, [8]], ['箸を出す', 3, 1.5, []], ['豆腐をのせる', 4, 1.5, [5, 6]], ['汁をのせる', 4, 1.5, [7]], ['青菜をのせる', 4, 1.5, [9, 10]]];
 const DT15 = 0.1, WALK15 = 1.2, SEE15 = 0.8, KNOB15 = [['read', '読む：人の行き先を推定して、よける'], ['show', '伝える：明かりで行き先を見せる'], ['ask', '確かめる：手を出す前に止まって見る']];
 const SETS15 = [['話さないだけ', 0, 0, 0], ['読む', 0.5, 0, 0], ['読みすぎ', 1, 0, 0], ['伝える', 0, 1, 0], ['確かめる', 0, 0, 1], ['読む＋伝える', 0.5, 0.5, 0], ['3 つとも半分', 0.5, 0.5, 0.5]];   // くらべる設定
-let set15 = { read: 0, show: 0, ask: 0 }, sel15 = 0, seed15 = 1, day15 = null, spare15 = 0, rest15 = 0, fast15 = false, demo15 = 0, scan15 = [], hist15 = [];
+let set15 = { read: 0, show: 0, ask: 0 }, sel15 = 0, seed15 = 1, day15 = null, spare15 = 0, rest15 = 0, fast15 = false, demo15 = 0, scan15 = [];
 
 function setup() { createCanvas(windowWidth, windowHeight); selfTest(); scan15 = SETS15.map(() => ({ n: 0, bump: 0, wait: 0, time: 0 })); restart15(); }
 function windowResized() { resizeCanvas(windowWidth, windowHeight); }
-function restart15() { sel15 = 0; seed15 = 1; fast15 = false; demo15 = 0; hist15 = []; use15(0); open15(); }
+function restart15() { sel15 = 0; seed15 = 1; fast15 = false; demo15 = 0; use15(0); open15(); }
 function use15(i) { set15 = { read: SETS15[i][1], show: SETS15[i][2], ask: SETS15[i][3] }; }
 function open15() { day15 = kitchen15(seed15, set15); spare15 = 0; rest15 = 0; }
 
@@ -52,7 +52,7 @@ function whole15(seed, s) { let k = kitchen15(seed, s); while (!k.over && k.n < 
 
 function draw() {
   let dt = frameSec(), k = day15; for (let q = 0, i; q < 3; q++) { i = scan15.findIndex((r) => r.n < 60 && r.n === Math.min(...scan15.map((z) => z.n))); if (i >= 0) { let S = SETS15[i], r = scan15[i], z = whole15(500 + r.n, { read: S[1], show: S[2], ask: S[3] }); r.n++; r.bump += z.bump; r.wait += z.wait; r.time += z.t; } }
-  if (k.over) { rest15 += dt; if (rest15 > 2.6) { hist15.push([k.bump, k.wait, k.t]); if (hist15.length > 40) hist15.shift(); seed15++; if (autoOn) { demo15++; use15([0, 5, 2, 3, 6][demo15 % 5]); } open15(); } } else { spare15 += dt * (fast15 ? 6 : 1.3); while (spare15 >= DT15) { spare15 -= DT15; tickK15(k); } }
+  if (k.over) { rest15 += dt; if (rest15 > 2.6) { seed15++; if (autoOn) { demo15++; use15([0, 5, 2, 3, 6][demo15 % 5]); } open15(); } } else { spare15 += dt * (fast15 ? 6 : 1.3); while (spare15 >= DT15) { spare15 -= DT15; tickK15(k); } }
   shojiBg(); hudTitle('無言の台所', '1〜3 つまみを選ぶ　← → 動かす（ドラッグでも）　N 別の日（人の好みが変わる）　F 早送り　A 自動　R はじめから　S 画像を保存');
   let W = width - 60, lw = W * 0.62, h = height - 124, h1 = h * 0.74; room15(30, 84, lw, h1); recipe15(30, 100 + h1, lw, h - h1 - 16); side15(48 + lw, 84, W - lw - 18, h); autoBadge(); drawSelfTest();
 }
