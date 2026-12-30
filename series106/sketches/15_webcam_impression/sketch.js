@@ -19,7 +19,7 @@ function setup() {
 }
 function windowResized() { resizeCanvas(windowWidth, windowHeight); }
 function resetAll15() { scene15 = 0; kc15 = 5; frozen15 = false; auto15 = true; tm15 = 0; msg15 = ''; camOff15(); grid15 = makeScene15(0, 0); pal15 = palette15(grid15, kc15, null); show15 = mix15(pal15); }
-function camOff15() { camOn15 = false; if (cap15) { try { let s = cap15.elt && cap15.elt.srcObject; if (s) for (let t of s.getTracks()) t.stop(); cap15.remove(); } catch (e) { msg15 = ''; } cap15 = null; } }
+function camOff15() { camOn15 = false; if (cap15) { try { let el = cap15.elt, halt = () => { let s = el && el.srcObject; if (s) for (let t of s.getTracks()) t.stop(); }; halt(); if (el) el.addEventListener('loadedmetadata', halt); cap15.remove(); } catch (e) { msg15 = ''; } cap15 = null; } }
 function camStart15() { try { cap15 = createCapture(VIDEO, { flipped: true }); cap15.size(160, 120); cap15.hide(); camOn15 = true; msg15 = ''; } catch (e) { cap15 = null; camOn15 = false; msg15 = 'カメラが使えないので、合成の景色で動いています'; } }
 function camGrid15() {                   // カメラの色を 40 × 30 マスに。まだ映っていなければ null
   if (!cap15 || !(cap15.width > 0)) return null; let el = cap15.elt; if (!el || !(el.readyState >= 2) || !(el.videoWidth > 0)) return null;
