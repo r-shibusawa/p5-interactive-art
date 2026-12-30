@@ -1,0 +1,199 @@
+// ============================================
+// 07 読み合いの深さ ─ せまい廊下で、人とロボットが向かい合う。0 段は「何も読まない」。1 段は「相手は 0 段だと思って、いちばんよい手」。k 段は「相手は k − 1 段だと思って…」。
+// 1 の廊下では、段を上げても答えは決まらない：まっすぐ → よける → まっすぐ → … とくり返す。どちらかが「1 段だけ」多く読んだときに、すれちがえる。
+// 2 の廊下のように「左がわを通る」という作法があると、何段読んでも同じ答えに落ちつく。読みを深くするより、約束や合図が効くことがある（損得の表は、この教材で決めた模型）。
+// 1〜3 廊下　← → 人の読みの段　↑↓ ロボットの読みの段　M 会うたびに段がばらつく　N 別の損得（3 のとき）　A 自動　R はじめから　S 画像を保存
+// ============================================
+
+// ---- 色（障子と影：紙の白、うすずみ、柿色 = ロボット、青ねずみ = 人）
+const WASHI = [233, 230, 222], PANEL = [252, 250, 245], INK = [44, 46, 58], DIMC = [94, 95, 106], LINEC = [213, 209, 199];   // 障子紙、白い紙、すみ、うすずみ、線
+const KAKI = [228, 130, 68], KAKID = [162, 74, 20], PALK = [249, 222, 200], AOI = [88, 114, 150], AOID = [48, 74, 112], PALA = [212, 221, 234];   // 柿（ロボット）と、青ねずみ（人）
+const KOKE = [120, 144, 100], SUMIRE = [146, 108, 140], KARASHI = [196, 158, 78], KAGE = [66, 72, 94], KIR = [196, 164, 124], OKC = [40, 108, 78], BADC = [178, 46, 46];   // こけ、すみれ、からし、影、木、よい、だめ
+const FIVE = [KAKI, AOI, KOKE, SUMIRE, KARASHI];   // 行き先や品を見分ける 5 色
+
+const HALL07 = ['せまい廊下', '左がわを通る廊下', 'ためしの損得'];
+const ACTS07 = [['まっすぐ', 'よける', '止まる'], ['まん中', '自分の左', '自分の右'], ['まっすぐ', 'よける', '止まる']];
+const PAY07 = [                          // ★ 自分の手（行）と相手の手（列）で決まる、自分の得
+  [[-6, 3, 2.5], [2, -6, 2], [1, 1, -1]],
+  [[-6, 0, 0], [0.5, 3.5, -6], [0, -6, 3]],
+];
+const DEEP07 = 6;
+let hall07 = 0, ka07 = 0, kb07 = 0, blur07 = false, seed07 = 1, pay07 = PAY07[0], meet07 = null, clock07 = 0, demo07 = 0;
+
+function setup() { createCanvas(windowWidth, windowHeight); selfTest(); restart07(); }
+function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+function restart07() { ka07 = kb07 = 0; blur07 = false; seed07 = 1; demo07 = 0; open07(0); }
+function open07(i) { hall07 = i; pay07 = i < 2 ? PAY07[i] : wild07(seed07); start07(); }
+function wild07(s) { rngPush(3000 + s); let p = rangeN(3).map(() => rangeN(3).map(() => Math.round(rndRange(-6, 4) * 2) / 2)); rngPop(); return p; }
+function start07() { rngPush(77 + seed07); meet07 = { n: 0, log: [], seed: rndInt(1e6) }; rngPop(); clock07 = 0; turn07(); }
+
+// ---- 読みの段：0 段は手 0。k 段は、相手の k − 1 段の手への、いちばんよい手（同じ得なら番号の小さい手）
+function reply07(p, other) { return argMax(p.map((r) => r[other])); }
+function deep07(p, k) { let a = 0; for (let i = 0; i < k; i++) a = reply07(p, a); return a; }
+function loop07(p) { let seen = {}, a = 0, k = 0; while (seen[a] === undefined) { seen[a] = k++; a = reply07(p, a); } return { from: seen[a], len: k - seen[a] }; }   // 何段目から、何段おきにくり返すか（1 = 落ちつく）
+function bump07(i, a, b) { return i === 1 ? !((a === 1 && b === 1) || (a === 2 && b === 2) || (a === 0) !== (b === 0)) : a === b; }   // ぶつかる（または、にらみ合う）組か。2 は、おたがいの左は反対がわ
+function turn07() { let ks = [ka07, kb07]; if (blur07) { rngPush(meet07.seed + meet07.n * 17); ks = ks.map((k) => clampv(k + rndInt(3) - 1, 0, DEEP07 - 1)); rngPop(); } meet07.ks = ks; meet07.act = ks.map((k) => deep07(pay07, k)); meet07.bad = bump07(hall07, ...meet07.act); meet07.n++; }
+
+function draw() {
+  let dt = frameSec(); clock07 += dt; if (clock07 > 3.6) { meet07.log.push(!meet07.bad); if (meet07.log.length > 24) meet07.log.shift(); if (autoOn) { demo07++; let D = [[0, 0, 0], [0, 1, 0], [0, 1, 1], [0, 2, 1], [0, 3, 3], [1, 1, 1], [1, 3, 2], [2, 2, 1]][demo07 % 8]; [ka07, kb07] = [D[1], D[2]]; if (D[0] !== hall07) { let L = meet07.log; open07(D[0]); meet07.log = L; } else { clock07 = 0; turn07(); } } else { clock07 = 0; turn07(); } }
+  shojiBg(); hudTitle('読み合いの深さ', '1〜3 廊下　← → 人の読みの段　↑↓ ロボットの読みの段　M 会うたびに段がばらつく　N 別の損得（3 のとき）　A 自動　R はじめから　S 画像を保存'); drawChips(HALL07, hall07, 30, 85);
+  let W = width - 60, h = height - 162, h1 = h * 0.40; walk07(30, 122, W, h1); mind07(30, 138 + h1, W * 0.58, h - h1 - 16); side07(48 + W * 0.58, 138 + h1, W * 0.42 - 18, h - h1 - 16); autoBadge(); drawSelfTest();
+}
+function lane07(who, a, mid) { if (a === 2 && hall07 !== 1) return mid; if (hall07 === 1) return a === 0 ? 0 : (a === 1 ? -1 : 1) * (who ? -1 : 1); return a === 1 ? -mid : mid; }   // 廊下のどちらがわ（−1 上、1 下、0 まん中）。右へ歩く人の左は上
+function walk07(x, y, w, h) {
+  sheet(x, y, w, h); let m = meet07, t = clock07, mid = hall07 === 1 ? 0 : 1, cy = y + h * 0.5, gap = h * 0.17, k = h * 0.3; clipBox(x + 10, y + 10, w - 20, h - 20, 4, () => { noStroke(); fill(188, 152, 112); rect(x, y, w, h); for (let i = 0; i < 9; i++) { fill(...INK, 14 + 8 * (i % 2)); rect(x, y + (i * h) / 9, w, 2); } fill(...PANEL); rect(x, y, w, h * 0.15); rect(x, y + h * 0.85, w, h * 0.15); fill(...INK); rect(x, y + h * 0.15, w, 5); rect(x, y + h * 0.85 - 5, w, 5); fill(...LINEC); for (let i = 0; i < 24; i++) { rect(x + (i * w) / 24, y, 3, h * 0.15); rect(x + (i * w) / 24, y + h * 0.85, 3, h * 0.15); } fill(255, 248, 224, 42); for (let i = 0; i < 12; i++) quad(x + (i * w) / 12 + 20, y + h * 0.17, x + (i * w) / 12 + 72, y + h * 0.17, x + (i * w) / 12 + 118, y + h * 0.83, x + (i * w) / 12 + 66, y + h * 0.83); if (hall07 === 1) { fill(...PANEL, 130); for (let i = 0; i < 6; i++) { let X = x + w * (0.1 + 0.16 * i); triangle(X + 22, cy - gap, X, cy - gap - 7, X, cy - gap + 7); triangle(X - 22, cy + gap, X, cy + gap - 7, X, cy + gap + 7); } } });
+  let pos = [0, 1].map((who) => { let a = m.act[who], dir = who ? -1 : 1, stop = hall07 !== 1 && a === 2, side = lane07(who, a, mid), s = smooth01((t - 0.9) / 0.8), ln = mid + (side - mid) * s, u; if (m.bad) u = t < 1.7 ? t / 1.7 : t < 2.5 ? 1 : 1 - 0.35 * smooth01((t - 2.5) / 0.9); else u = stop ? (t < 1.3 ? t / 1.7 : t < 2.6 ? 1.3 / 1.7 : 1.3 / 1.7 + (t - 2.6) * 1.2) : t / 1.7; let X = x + w / 2 - dir * (w * 0.42 * (1 - u) + 0.4 * k * (m.bad ? 1 : 0)); return [X, cy + ln * gap, dir, a]; });
+  if (!m.bad && t > 3.4) drawingContext.globalAlpha = clampv((3.6 - t) / 0.2, 0, 1); personTop(pos[0][0], pos[0][1], 0, k, AOI, t * 8); robotTop(pos[1][0], pos[1][1], Math.PI, k, 0.8); drawingContext.globalAlpha = 1; if (t > 0.5) { sayTag('人：' + ACTS07[hall07][m.act[0]], pos[0][0], pos[0][1] - k * 0.33, AOID); sayTag('ロボット：' + ACTS07[hall07][m.act[1]], pos[1][0], pos[1][1] - k * 0.33 - (Math.abs(pos[0][0] - pos[1][0]) < 170 && Math.abs(pos[0][1] - pos[1][1]) < 40 ? 30 : 0), KAKID); }
+  if (t > 1.8) say(m.bad ? (m.act[0] === 2 && hall07 !== 1 ? '2 人とも止まって、進まない' : 'おっと。同じがわ') : 'すれちがえた', x + w / 2, y + h * 0.95, m.bad ? BADC : OKC, 17, CENTER); say('最近：' + m.log.map((b) => (b ? '○' : '×')).join(''), x + 22, y + h * 0.105, INK, 14); if (blur07) say('段がばらつく：入', x + w - 22, y + h * 0.105, KAKID, 14, RIGHT);
+}
+function mind07(x, y, w, h) {             // 入れ子の頭の中：k 段は、相手の k − 1 段を中に持つ
+  sheet(x, y, w, h, '頭の中の、相手の頭の中'); let c = loop07(pay07), bw = (w - 28) / 2; [0, 1].forEach((who) => { let k = meet07.ks[who], X = x + 14 + who * bw, Y = y + 40, ww = bw - 12, hh = h - 56, x0 = X, y0 = Y; for (let i = k; i >= 0; i--) { let isP = (who + (k - i)) % 2 === 0, col = isP ? AOI : KAKI, a = deep07(pay07, i); noStroke(); fill(...mixCol(col, PANEL, 0.72 - 0.05 * (k - i))); stroke(...col); strokeWeight(1.5); rect(x0, y0, ww, hh, 12); let nm = (isP ? '人' : 'ロボット') + '（' + i + ' 段）：' + ACTS07[hall07][a]; sayFit(nm, x0 + 12, y0 + 19, ww - 18, isP ? AOID : KAKID, 14); if (i === 0 && hh > 70) { let s = Math.min(hh - 40, 96), cx = x0 + ww / 2, by = y0 + hh - 12; if (isP) personSide(cx, by, s, AOI, 0, null); else robotSide(cx, by, s, 0, 0.7); if (a < 2 || hall07 === 1) { let d = a === 0 ? 0 : a === 1 ? -1 : 1; arrowTo(cx + s * 0.5, by - s * 0.4, cx + s * 0.5 + 34 * (d || 1) * (d ? 1 : 0), by - s * 0.4 - (d ? 20 : 36), INK, 3, 11); } } x0 += 14; y0 += 27; ww -= 28; hh -= 34; if (hh < 20 && i > 0) { say('…', x0 + 6, y0 + 12, INK, 14); break; } } }); }
+function side07(x, y, w, h) {
+  sheet(x, y, w, h, '段の組み合わせと、すれちがえるか'); let c = loop07(pay07), cs = Math.min((h - 130) / DEEP07, (w * 0.5) / DEEP07), gx = x + 66, gy = y + 62; say('ロボットの段 →', gx, y + 46, KAKID, 12); say('人', x + 18, gy + cs * 2.6, AOID, 12); say('の段', x + 18, gy + cs * 2.6 + 16, AOID, 12); for (let i = 0; i < DEEP07; i++) for (let j = 0; j < DEEP07; j++) { let b = bump07(hall07, deep07(pay07, i), deep07(pay07, j)); noStroke(); fill(...(b ? [240, 208, 200] : [204, 224, 206])); rect(gx + j * cs + 1, gy + i * cs + 1, cs - 2, cs - 2, 3); say(b ? '×' : '○', gx + (j + 0.5) * cs, gy + (i + 0.68) * cs, b ? BADC : OKC, Math.min(18, cs * 0.6), CENTER); if (i === meet07.ks[0] && j === meet07.ks[1]) { noFill(); stroke(...INK); strokeWeight(2.5); rect(gx + j * cs, gy + i * cs, cs, cs, 4); } } for (let i = 0; i < DEEP07; i++) say(String(i), gx - 12, gy + (i + 0.65) * cs, DIMC, 12, CENTER);
+  let px = gx + DEEP07 * cs + 24, pw = x + w - px - 14, cw = Math.min(46, (pw - 6) / 3); say('自分の得（行 = 自分）', px, y + 46, INK, 12); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { let v = pay07[i][j], best = reply07(pay07, j) === i; noStroke(); fill(...(best ? PALK : [240, 238, 232])); rect(px + j * cw + 1, gy + i * 30 + 1, cw - 2, 28, 3); say(fmtN(v, 1), px + (j + 0.5) * cw, gy + i * 30 + 20, INK, 13, CENTER); } sayBox('柿色 = 相手の手（列）への、いちばんよい手', px, gy + 110, pw, DIMC, 12);
+  let y2 = gy + DEEP07 * cs + 24; say(rangeN(6).map((i) => ACTS07[hall07][deep07(pay07, i)]).join(' → ') + ' …', x + 18, y2, INK, 13); say(c.len === 1 ? c.from + ' 段から先は、同じ手に落ちつく' : c.from + ' 段目から、' + c.len + ' 段おきにくり返す（落ちつかない）', x + 18, y2 + 22, c.len === 1 ? OKC : BADC, 14); }
+function mousePressed() { let c = chipHit(); if (c >= 0) { autoOn = false; open07(c); } return false; }
+function keyPressed() {
+  if (commonKey('level-k', restart07)) return false; let K = (v) => clampv(v, 0, DEEP07 - 1);
+  if (key >= '1' && key <= '3') open07(+key - 1); else if (key === RIGHT_ARROW) { ka07 = K(ka07 + 1); start07(); } else if (key === LEFT_ARROW) { ka07 = K(ka07 - 1); start07(); } else if (key === UP_ARROW) { kb07 = K(kb07 + 1); start07(); } else if (key === DOWN_ARROW) { kb07 = K(kb07 - 1); start07(); } else if (key === 'm' || key === 'M') { blur07 = !blur07; start07(); } else if (key === 'n' || key === 'N') { seed07++; open07(2); } else return false;
+  autoOn = false; return false;
+}
+
+// やってみよう
+// 1. 1 の廊下で、人の段とロボットの段を同じにすると、いつもどうなる？ 1 つずらすと？
+// 2. M で段をばらつかせると、同じ段どうしでも、ときどきすれちがえる。わざと迷うのは、よい作戦？
+// 3. 2 の廊下で、2 人とも「まん中」（0 段）だと？ 1 段ずつ読むだけで、どう変わる？
+// 4. PAY07 の「止まる」の得を上げて、2 人とも止まってしまう廊下を作ろう。本当の廊下で、お先にどうぞ、と言い合ったことは？
+
+// ---- 自己テスト
+function selfTest() {
+  selfTestResults = []; let best = true, loop = true, fix = true, nf = 0, nc = 0; for (let s = 1; s <= 400; s++) { let p = wild07(s), c = loop07(p); for (let k = 1; k < 6; k++) { let o = deep07(p, k - 1), a = deep07(p, k); for (let j = 0; j < 3; j++) if (p[j][o] > p[a][o]) best = false; } for (let k = c.from; k < 14; k++) if (deep07(p, k) !== deep07(p, k + c.len)) loop = false; for (let L = 1; L < c.len; L++) if (deep07(p, 10) === deep07(p, 10 + L)) loop = false; if (c.len === 1) { nf++; let a = deep07(p, 9); if (p.some((r) => r[a] > p[a][a])) fix = false; } else nc++; }
+  check('k 段の手は、k − 1 段の手への最善（400 の表を総当たり）', best); check('くり返しの長さと始まりの報告が、並べて数えた答えと同じ', loop); check('落ちついた手は、おたがいに最善の組（つり合い）', fix); check('ためしの表には、落ちつくものも、回りつづけるものもある', nf > 40 && nc > 40);
+  let c0 = loop07(PAY07[0]), c1 = loop07(PAY07[1]); check('せまい廊下は 2 段おきにくり返し、左がわの廊下は落ちつく', c0.len === 2 && c0.from === 0 && c1.len === 1 && deep07(PAY07[1], 1) === 1); let par = true, calm = true; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { if (bump07(0, deep07(PAY07[0], i), deep07(PAY07[0], j)) !== ((i + j) % 2 === 0)) par = false; if (i > 0 && j > 0 && bump07(1, deep07(PAY07[1], i), deep07(PAY07[1], j))) calm = false; } check('せまい廊下は、段の差が奇数のときだけすれちがえる', par); check('左がわの廊下は、2 人とも 1 段より多ければ、いつもすれちがえる', calm);
+  let tie = [[1, 1, 1], [1, 1, 1], [1, 1, 1]]; check('どれも同じ得なら、0 段の手のまま', deep07(tie, 5) === 0 && loop07(tie).len === 1); reportSelfTest();
+}
+
+// ==================================================
+// ここから下は「画面の道具」（中身は読まなくても OK。消さないでね）
+// ==================================================
+// ---- 小さな道具
+function clampv(v, a, b) { return v !== v ? a : v < a ? a : v > b ? b : v; }     // NaN なら a に戻す
+function sumOf(a) { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]; return s; }
+function meanOf(a) { return a.length ? sumOf(a) / a.length : 0; }
+function argMax(a) { let b = 0; for (let i = 1; i < a.length; i++) if (a[i] > a[b]) b = i; return b; }   // 同点なら小さい番号
+function rangeN(n) { return Array.from({ length: n }, (_, i) => i); }            // 0, 1, …, n − 1
+function mixCol(a, b, t) { t = clampv(t, 0, 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }   // 2 色のあいだ
+function css(c, a) { return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + (a === undefined ? 1 : a) + ')'; }
+function fmtN(v, d) { if (typeof v !== 'number' || v !== v) return '?'; if (!isFinite(v)) return v > 0 ? '∞' : '−∞'; let s = v.toFixed(d === undefined ? 2 : d); if (/^-0\.?0*$/.test(s)) s = s.slice(1); return s.replace('-', '−'); }
+function smooth01(u) { u = clampv(u, 0, 1); return u * u * (3 - 2 * u); }        // なめらかに 0 → 1
+function frameSec() { return Math.min(deltaTime || 16, 100) / 1000; }            // 前のコマからの秒（長くても 0.1 秒）
+function angDiff(a, b) { let d = (a - b) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d <= -Math.PI) d += 2 * Math.PI; return d; }   // 向きの差（−π〜π）
+let shojiPic = null;
+function shojiBg() {                     // 障子ごしの光：紙、組子の影、枝の影（大きさが変わったときだけ描き直す）
+  if (!shojiPic || shojiPic.width !== width || shojiPic.height !== height) {
+    if (shojiPic) shojiPic.remove(); shojiPic = createGraphics(width, height); shojiPic.background(...WASHI); let c = shojiPic.drawingContext, W = width, H = height, g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, 'rgba(255,252,242,0.9)'); g.addColorStop(1, 'rgba(196,200,210,0.55)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(66,72,94,0.075)'; for (let x = W * 0.045; x < W; x += W / 11) c.fillRect(x, 0, 7, H); for (let y = 24; y < H; y += H / 5.6) c.fillRect(0, y, W, 6);
+    let twig = (x, y, a, L, w) => { if (L < 24) return; let X = x + L * Math.cos(a), Y = y + L * Math.sin(a); c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.lineTo(X, Y); c.stroke(); if (L < 30) { c.beginPath(); c.ellipse(X, Y, 17, 6, a + 0.5, 0, 7); c.fill(); } twig(X, Y, a + 0.5, L * 0.66, w * 0.66); twig(X, Y, a - 0.32, L * 0.8, w * 0.66); };
+    c.strokeStyle = c.fillStyle = 'rgba(66,72,94,0.055)'; c.lineCap = 'round'; twig(W + 10, H * 0.02, 2.75, W * 0.12, 13);
+  }
+  image(shojiPic, 0, 0);
+}
+function hudTitle(t, sub) {             // 左上の見出し（小さな障子の印）と、操作の説明
+  noStroke(); fill(...INK); rect(28, 20, 22, 26, 2); fill(...PANEL); for (let i = 0; i < 4; i++) rect(30.5 + (i % 2) * 9, 22.5 + (i >> 1) * 11, 8, 10); fill(...KAKI); rect(39.5, 33.5, 8, 10); textWrap(CHAR); fill(...INK); textSize(23); textAlign(LEFT, BASELINE); text(t, 60, 41);
+  fill(...DIMC); textSize(13); textLeading(18); text(sub, 30, 66, width - 60);
+}
+function sheet(x, y, w, h, ttl) {        // 1 枚の白い紙と、やわらかい影（ttl = 見出し）
+  noStroke(); fill(...KAGE, 22); rect(x + 7, y + 8, w, h, 4); fill(...KAGE, 26); rect(x + 3, y + 4, w, h, 4); fill(...PANEL); rect(x, y, w, h, 4);
+  if (ttl) say(ttl, x + 16, y + 25, INK, 15);
+}
+function say(s, x, y, col, sz, al) { noStroke(); fill(...(col || DIMC)); textSize(sz || 14); textAlign(al || LEFT, BASELINE); text(s, x, y); textAlign(LEFT, BASELINE); }   // 1 行の文字
+function sayFit(s, x, y, w, col, sz, al) { sz = sz || 14; textSize(sz); while (sz > 12 && textWidth(s) > w) textSize(--sz); say(s, x, y, col, sz, al); }   // 幅 w に入るまで、少し小さくする（12 まで）
+function sayBox(s, x, y, w, col, sz) { textWrap(CHAR); noStroke(); fill(...(col || DIMC)); textSize(sz || 14); textLeading((sz || 14) * 1.5); textAlign(LEFT, BASELINE); text(s, x, y, w); }   // 折り返す文字
+function hbar(x, y, w, h, frac, col) { noStroke(); fill(...LINEC); rect(x, y, w, h, h / 2); fill(...col); rect(x, y, Math.max(h, w * clampv(frac, 0, 1)), h, h / 2); }   // 横の棒（0〜1）
+function inBox(mx, my, b) { return mx >= b[0] && my >= b[1] && mx < b[0] + b[2] && my < b[1] + b[3]; }   // 点が四角 [x, y, w, h] の中か
+// ---- えらぶ札とつまみ（クリックやドラッグでも選べる）
+let chipBox = [];
+function drawChips(items, sel, x, y) {   // 札を左から並べる（番号つき。sel = 選んでいる番号）
+  chipBox = []; textSize(14); textAlign(LEFT, BASELINE);
+  items.forEach((s, i) => { let t = (i + 1) + ' ' + s, w = textWidth(t) + 24; noStroke(); if (i === sel) fill(...INK); else fill(...PANEL); rect(x, y, w, 28, 4); fill(...(i === sel ? PANEL : INK)); text(t, x + 12, y + 19); chipBox.push([x, y, w, 28]); x += w + 8; });
+}
+function chipHit() { return chipBox.findIndex((b) => inBox(mouseX, mouseY, b)); }   // クリックした札の番号（なければ −1）
+let knobBox = {}, knobHeld = null;
+function drawKnob(id, x, y, w, v, lo, hi, name, shown) {   // 横のつまみ。(x, y) = 線の左はし
+  knobBox[id] = [x, w, lo, hi, y]; let u = clampv((v - lo) / (hi - lo), 0, 1); say(name, x, y - 13, DIMC, 13); say(shown, x + w, y - 13, INK, 14, RIGHT);
+  stroke(...LINEC); strokeWeight(5); line(x, y, x + w, y); stroke(...AOI); line(x, y, x + w * u, y); noStroke(); fill(...(knobHeld === id ? KAKI : AOI)); ellipse(x + w * u, y, 16, 16);
+}
+function knobGrab() { knobHeld = null; for (let id in knobBox) { let b = knobBox[id]; if (mouseX > b[0] - 10 && mouseX < b[0] + b[1] + 10 && Math.abs(mouseY - b[4]) < 12) knobHeld = id; } return knobHeld; }   // つかんだつまみの名前
+function knobValue(id) { let b = knobBox[id]; return b[2] + (b[3] - b[2]) * clampv((mouseX - b[0]) / b[1], 0, 1); }
+// ---- 種つきの乱数（mulberry32。同じ種なら毎回同じ列 → 同じ結果をくり返せる）
+let rngState = 1;
+function seedRng(s) { rngState = (s >>> 0) || 1; }
+function rnd() {                       // 0〜1 の一様乱数
+  rngState = (rngState + 0x6d2b79f5) >>> 0;
+  let t = rngState;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function rndRange(a, b) { return a + (b - a) * rnd(); }
+function rndInt(n) { return Math.min(n - 1, Math.floor(rnd() * n)); }
+function randn() { let u = 1 - rnd(), v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }   // 標準正規分布（ボックス–ミュラー法）
+let rngSaved = [];                     // 別の用事で乱数を使うときは、今の位置を預けて、あとで戻す
+function rngPush(s) { rngSaved.push(rngState); seedRng(s); }
+function rngPop() { if (rngSaved.length) rngState = rngSaved.pop(); }
+// ---- 部屋を上から見る：v = { x, y, k }。(x, y) = 部屋の原点が画面のどこか、k = 1 m が何ピクセルか
+function mX(v, x) { return v.x + x * v.k; }
+function mY(v, y) { return v.y + y * v.k; }
+function unX(v, sx) { return (sx - v.x) / v.k; }                  // 画面 → 部屋（m）
+function unY(v, sy) { return (sy - v.y) / v.k; }
+function fitView(b, wm, hm) { let k = Math.min(b[2] / wm, b[3] / hm); return { k, x: b[0] + (b[2] - wm * k) / 2, y: b[1] + (b[3] - hm * k) / 2 }; }   // 広さ wm × hm メートルを、窓 b にちょうど入れる
+function clipBox(x, y, w, h, r, f) { push(); let c = drawingContext; c.beginPath(); c.roundRect(x, y, w, h, r); c.clip(); f(); pop(); }   // f の絵を、角のまるい枠の中だけに
+function tatami(b, v, wm, hm) {          // たたみの部屋（広さ wm × hm メートル、1 枚は 2 × 1 m）
+  noStroke(); fill(214, 214, 186); rect(mX(v, 0), mY(v, 0), wm * v.k, hm * v.k); let c = drawingContext; c.save(); c.beginPath(); c.rect(mX(v, 0), mY(v, 0), wm * v.k, hm * v.k); c.clip();
+  for (let j = 0; j < hm; j++) for (let i = -1; i < wm / 2 + 1; i++) { let x = i * 2 + (j % 2), X = mX(v, x), Y = mY(v, j); c.fillStyle = (i + j) % 2 ? 'rgba(255,255,240,0.16)' : 'rgba(120,128,90,0.05)'; c.fillRect(X, Y, 2 * v.k, v.k); c.fillStyle = 'rgba(70,84,84,0.42)'; c.fillRect(X, Y, 2 * v.k, 0.045 * v.k); c.fillRect(X, Y + 0.955 * v.k, 2 * v.k, 0.045 * v.k); } c.restore();
+}
+function lightGrid(v, wm, hm) { noStroke(); fill(255, 250, 232, 46); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) quad(mX(v, wm * (0.12 + 0.13 * i) + j * hm * 0.1), mY(v, hm * (0.08 + 0.2 * j)), mX(v, wm * (0.235 + 0.13 * i) + j * hm * 0.1), mY(v, hm * (0.08 + 0.2 * j)), mX(v, wm * (0.235 + 0.13 * i) + (j + 0.9) * hm * 0.1), mY(v, hm * (0.26 + 0.2 * j)), mX(v, wm * (0.12 + 0.13 * i) + (j + 0.9) * hm * 0.1), mY(v, hm * (0.26 + 0.2 * j))); }   // 床に落ちる、障子ごしの光
+// ---- 絵の道具：人（青ねずみ）とロボット（あんどんの形）。Top = 上から、Side = 横から。th = 向き（ラジアン）
+function castShade(x, y, r) { let c = drawingContext; c.save(); c.strokeStyle = css(KAGE, 0.2); c.lineCap = 'round'; c.lineWidth = r * 1.7; c.beginPath(); c.moveTo(x, y); c.lineTo(x + r * 2.6, y + r * 1.8); c.stroke(); c.restore(); }
+function personTop(x, y, th, k, col, gait) {   // 上から見た人。(x, y) = 画面の場所、k = 1 m のピクセル数、gait = 足の動き
+  castShade(x, y, 0.18 * k); push(); translate(x, y); rotate(th); noStroke(); if (gait !== undefined && gait !== null) { let q = Math.sin(gait) * 0.14 * k; fill(...INK); ellipse(q, -0.09 * k, 0.24 * k, 0.1 * k); ellipse(-q, 0.09 * k, 0.24 * k, 0.1 * k); }
+  fill(...(col || AOI)); ellipse(0, 0, 0.29 * k, 0.54 * k); fill(56, 52, 56); ellipse(0.01 * k, 0, 0.25 * k, 0.24 * k); fill(...PANEL); triangle(0.22 * k, 0, 0.1 * k, -0.06 * k, 0.1 * k, 0.06 * k); pop();
+}
+function robotTop(x, y, th, k, lit) {    // 上から見たロボット：四角いあんどん。lit = 明かりの強さ 0〜1
+  castShade(x, y, 0.25 * k); if (lit === undefined) lit = 0.7; let c = drawingContext; c.save(); let g = c.createRadialGradient(x, y, 0.1 * k, x, y, 0.62 * k); g.addColorStop(0, 'rgba(255,190,110,' + 0.6 * lit + ')'); g.addColorStop(1, 'rgba(255,190,110,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, 0.62 * k, 0, 7); c.fill(); c.restore();
+  push(); translate(x, y); rotate(th); noStroke(); fill(...INK); rect(-0.27 * k, -0.27 * k, 0.54 * k, 0.54 * k, 0.09 * k); fill(...mixCol(KAKI, [255, 214, 150], lit * 0.5)); rect(-0.22 * k, -0.22 * k, 0.44 * k, 0.44 * k, 0.05 * k); fill(...INK); rect(-0.22 * k, -0.02 * k, 0.3 * k, 0.04 * k); rect(0.08 * k, -0.22 * k, 0.05 * k, 0.44 * k); fill(255, 250, 230); ellipse(0.17 * k, -0.1 * k, 0.07 * k, 0.1 * k); ellipse(0.17 * k, 0.1 * k, 0.07 * k, 0.1 * k); pop();
+}
+function personSide(x, y, s, col, dir, gait) {   // 横から見た人。(x, y) = 足もと、s = 高さ、dir = −1 左向き、1 右向き、0 正面、2 うしろ姿
+  let q = gait === undefined || gait === null ? 0 : Math.sin(gait) * s * 0.11, back = dir === 2, d = back ? 0 : dir || 0; noStroke(); fill(...KAGE, 34); ellipse(x, y, s * 0.5, s * 0.08); stroke(...INK); strokeWeight(s * 0.075); line(x - s * 0.03, y - s * 0.36, x - s * 0.05 - q, y - s * 0.03); line(x + s * 0.03, y - s * 0.36, x + s * 0.05 + q, y - s * 0.03); noStroke();
+  fill(...(col || AOI)); beginShape(); vertex(x - s * 0.1, y - s * 0.76); vertex(x + s * 0.1, y - s * 0.76); vertex(x + s * 0.16, y - s * 0.28); vertex(x - s * 0.16, y - s * 0.28); endShape(CLOSE); stroke(...mixCol(col || AOI, INK, 0.25)); strokeWeight(s * 0.06); line(x + d * s * 0.02, y - s * 0.68, x + d * s * 0.09 + q * 0.6, y - s * 0.4); noStroke();
+  fill(238, 208, 182); ellipse(x, y - s * 0.87, s * 0.2, s * 0.23); fill(56, 52, 56); if (back) ellipse(x, y - s * 0.88, s * 0.22, s * 0.23); arc(x - d * s * 0.012, y - s * 0.885, s * 0.22, s * 0.23, Math.PI, 2 * Math.PI); if (d) triangle(x - d * s * 0.108, y - s * 0.885, x - d * s * 0.108, y - s * 0.78, x - d * s * 0.01, y - s * 0.885);
+}
+function robotSide(x, y, s, dir, lit) {  // 横から見たロボット：車のついた、あんどん
+  let d = dir || 0, w = s * 0.46; if (lit === undefined) lit = 0.7; noStroke(); fill(...KAGE, 34); ellipse(x, y, s * 0.6, s * 0.08); let c = drawingContext; c.save(); let g = c.createRadialGradient(x, y - s * 0.5, s * 0.1, x, y - s * 0.5, s * 0.75); g.addColorStop(0, 'rgba(255,186,104,' + 0.5 * lit + ')'); g.addColorStop(1, 'rgba(255,186,104,0)'); c.fillStyle = g; c.fillRect(x - s, y - s * 1.3, s * 2, s * 1.4); c.restore();
+  fill(...INK); ellipse(x - w * 0.3, y - s * 0.05, s * 0.12, s * 0.12); ellipse(x + w * 0.3, y - s * 0.05, s * 0.12, s * 0.12); rect(x - w * 0.56, y - s * 0.16, w * 1.12, s * 0.08, 3); rect(x - w * 0.5, y - s * 0.86, w, s * 0.72, 4); rect(x - w * 0.6, y - s * 0.9, w * 1.2, s * 0.07, 3); fill(...mixCol(KAKI, [255, 216, 156], lit * 0.75)); rect(x - w * 0.42, y - s * 0.81, w * 0.84, s * 0.62, 2);
+  stroke(...INK, 120); strokeWeight(1.2); line(x - w * 0.42, y - s * 0.4, x + w * 0.42, y - s * 0.4); line(x - w * 0.14, y - s * 0.4, x - w * 0.14, y - s * 0.19); line(x + w * 0.14, y - s * 0.4, x + w * 0.14, y - s * 0.19); noStroke(); fill(...INK); ellipse(x + d * w * 0.16 - w * 0.16, y - s * 0.6, s * 0.05, s * 0.1); ellipse(x + d * w * 0.16 + w * 0.16, y - s * 0.6, s * 0.05, s * 0.1);
+}
+function sayTag(s, x, y, col, bgc) {      // ふきだしの札。(x, y) = 下のまん中
+  textSize(13); let w = textWidth(s) + 18; x = clampv(x, w / 2 + 4, width - w / 2 - 4); noStroke(); fill(...(bgc || PANEL)); rect(x - w / 2, y - 30, w, 24, 4); triangle(x - 5, y - 7, x + 5, y - 7, x, y); say(s, x, y - 13, col || INK, 13, CENTER);
+}
+function dashLine(x1, y1, x2, y2, col, sw, d) { let c = drawingContext; c.save(); c.setLineDash(d || [6, 6]); c.strokeStyle = css(col); c.lineWidth = sw || 1.5; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.restore(); }
+function arrowTo(x1, y1, x2, y2, col, sw, s) { let L = Math.hypot(x2 - x1, y2 - y1); if (L < 1) return; let ux = (x2 - x1) / L, uy = (y2 - y1) / L; s = Math.min(s || 9, L); stroke(...col); strokeWeight(sw || 2); line(x1, y1, x2 - ux * s * 0.8, y2 - uy * s * 0.8); noStroke(); fill(...col); triangle(x2, y2, x2 - ux * s - uy * s * 0.5, y2 - uy * s + ux * s * 0.5, x2 - ux * s + uy * s * 0.5, y2 - uy * s - ux * s * 0.5); }
+function beliefBars(x, y, w, h, b, names, cols, mark) {   // 推定（確率）を影の柱で。mark = 本当の番号
+  let n = b.length, bw = w / n; for (let i = 0; i < n; i++) { noStroke(); fill(...KAGE, 20); rect(x + i * bw + 3, y, bw - 6, h, 2); fill(...cols[i % cols.length]); let hh = Math.max(2, h * b[i]); rect(x + i * bw + 3, y + h - hh, bw - 6, hh, 2); say(names[i], x + (i + 0.5) * bw, y + h + 16, i === mark ? INK : DIMC, 12, CENTER); if (i === mark) { noFill(); stroke(...INK); strokeWeight(1.6); rect(x + i * bw + 3, y, bw - 6, h, 2); } }
+}
+// ---- 共通のキー：A 自動　R はじめから　S 画像を保存（どれかなら true）
+let autoOn = true;                       // 自動デモ中かどうか（何かを動かすと止まり、A か R でまた始まる）
+function commonKey(file, restart) {
+  if (key === 's' || key === 'S') { saveCanvas(file, 'png'); return true; }
+  if (key === 'a' || key === 'A') { autoOn = !autoOn; return true; }
+  if (key === 'r' || key === 'R') { autoOn = true; restart(); return true; }
+  return false;
+}
+function autoBadge() { say(autoOn ? '自動デモ中（A で止める）' : '手動（A で自動にもどる）', width - 190, height - 14, autoOn ? KAKID : DIMC, 13, RIGHT); }
+// ---- 自己テストの道具
+let selfTestResults = [];
+function check(name, cond) { selfTestResults.push({ name, ok: !!cond }); }
+function near(a, b, tol) { return typeof a === 'number' && isFinite(a) && Math.abs(a - b) <= (tol === undefined ? 1e-9 : tol); }
+function reportSelfTest() { for (let r of selfTestResults) (r.ok ? console.log : console.error)((r.ok ? '✓ ' : '✗ ') + r.name); }
+function selfTestLine() { let n = selfTestResults.filter((r) => r.ok).length; return '自己テスト ' + (n === selfTestResults.length ? '✓ ' : '✗ ') + n + ' / ' + selfTestResults.length; }
+function drawSelfTest(x, y) { noStroke(); fill(...(selfTestResults.every((r) => r.ok) ? OKC : BADC)); textSize(14); textAlign(LEFT, BASELINE); text(selfTestLine(), x === undefined ? width - 170 : x, y === undefined ? height - 14 : y); }
