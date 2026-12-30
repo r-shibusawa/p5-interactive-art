@@ -50,7 +50,7 @@ function draw() {
   asaBg(); hudTitle('広場', '1〜3 設定　← → 台数　↑↓ 速さ　Z X あける間　P 足あとだけ　C 足あとを消す　N 別の朝　A 自動　R はじめから　S 画像を保存'); drawChips(NAMES15, pick15, 30, 80); clipBox(...b, 10, () => place15(b, v)); side15(46 + W, 120, width - 76 - W, h); say('気持ちよさは、この教材で決めた模型の値。人の気持ちを測ったものではない', 30, height - 14, DIMC, 13); autoBadge(); drawSelfTest();
 }
 function use15(i) { pick15 = i; set15 = { ...SETS15[i] }; bots15(sim15, set15.bots); sim15.t = 0; sim15.bad = 0; sim15.done = 0; }
-function stamp15(k) {                    // 足あと：人は 0.6 m ごとに左右の足、ロボットは細い線
+function stamp15(k) {                    // 足あと：人は 0.55 m ごとに左右の足、ロボットは細い線
   for (let p of sim15.p) { let n = Math.floor(p.walk / 0.55); if (n === p.mark) continue; p.mark = n; let s = n % 2 ? 1 : -1; art15.push(); art15.translate((p.x - 0.09 * s * Math.sin(p.th)) * k, (p.y + 0.09 * s * Math.cos(p.th)) * k); art15.rotate(p.th); art15.fill(...GCOL15[p.goal], 90); art15.ellipse(0, 0, 0.24 * k, 0.1 * k); art15.pop(); } for (let r of sim15.b) if (Math.hypot(r.vx, r.vy) > 0.05) { art15.fill(...ORNG, 60); art15.ellipse(r.x * k, r.y * k, 0.13 * k, 0.13 * k); }
 }
 function place15(b, v) {

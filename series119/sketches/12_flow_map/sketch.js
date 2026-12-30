@@ -34,7 +34,7 @@ function step12(h, dt, part, half) {     // half = 記録が半分になるま�
 }
 function note12(m, x, y, th, dt) { let i = Math.floor(x / CELL12), j = Math.floor(y / CELL12); if (i < 0 || j < 0 || i >= NX12 || j >= NY12) return; let q = j * NX12 + i; m.n[q] += dt; m.c[q] += dt * Math.cos(th); m.s[q] += dt * Math.sin(th); }
 function flowAt12(m, q) { let n = m.n[q]; return n > 0 ? [Math.atan2(m.s[q], m.c[q]), Math.hypot(m.c[q], m.s[q]) / n] : [0, 0]; }   // [平均の向き, そろい具合 0〜1]
-function busy12(m) {                     // まわり 1 ますまでならした混み具合
+function busy12(m) {                     // まわり 2 ますまでならした混み具合
   let o = new Float64Array(NX12 * NY12); for (let j = 0; j < NY12; j++) for (let i = 0; i < NX12; i++) { let s = 0, w = 0; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { let x = i + a, y = j + b; if (x < 0 || y < 0 || x >= NX12 || y >= NY12) continue; let g = Math.exp((-(a * a + b * b)) / 2); s += g * m.n[y * NX12 + x]; w += g; } o[j * NX12 + i] = s / w; } return o;
 }
 function choose12(m, plain) {            // 待つ場所：点 = 混み具合 + 受けとり口までの遠さ + 壁からの遠さ。出入口から 1.6 m 以内はだめ
