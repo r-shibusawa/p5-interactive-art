@@ -30,10 +30,10 @@ function rates01(cut, s, over) {         // しきい値 cut のときの、見�
 }
 function loss01(cut, s, over) { let r = rates01(cut, s, over); return r.miss * s.miss + r.nag * s.nag; }
 function draw01(n, dry) { return rangeN(n).map(() => { let d = rnd() < dry, x = randn() + (d ? SKILL01 : 0); return { dry: d, x, p: prob01(x, dry) }; }); }
-function grow01() { seedRng(100 + seed01); pots01 = draw01(60, set01.dry).sort((a, b) => a.p - b.p); pots01.forEach((q) => (q.r = rnd())); }
+function grow01() { seedRng(100 + seed01); pots01 = draw01(60, set01.dry).sort((a, b) => a.p - b.p); pots01.forEach((q) => (q.r = rnd())); pots01.dry = set01.dry; }
 
 function draw() {
-  if (autoOn) { clock01 += frameSec(); let t = clock01 % 32; over01 = t > 24; if (t < 8) set01 = { ...START01, cut: 0.82 - 0.57 * smooth01((t - 1.5) / 5) }; else if (t < 16) set01 = { ...START01, cut: 0.25, nag: 1 + 5 * smooth01((t - 8) / 2) }; else if (t < 24) set01 = { ...START01, nag: 6, cut: 0.25 + (6 / 9 - 0.25) * smooth01((t - 16.5) / 4) }; else set01 = { ...START01, cut: 0.25 }; }
+  if (autoOn) { clock01 += frameSec(); let t = clock01 % 32; over01 = t > 24; if (t < 8) set01 = { ...START01, cut: 0.82 - 0.57 * smooth01((t - 1.5) / 5) }; else if (t < 16) set01 = { ...START01, cut: 0.25, nag: 1 + 5 * smooth01((t - 8) / 2) }; else if (t < 24) set01 = { ...START01, nag: 6, cut: 0.25 + (6 / 9 - 0.25) * smooth01((t - 16.5) / 4) }; else set01 = { ...START01, cut: 0.25 }; if (pots01.dry !== set01.dry) grow01(); }
   printBg(); hudTitle('2 つのまちがい', '1〜4 つまみを選ぶ　← → 動かす（ドラッグでも）　B しきい値を式の答えに　M 自信過剰　N 新しい鉢　A 自動　R はじめから　S 画像を保存');
   let W = width - 60, lw = W * 0.58, h = height - 124; shelf01(30, 84, lw, h); side01(48 + lw, 84, W - lw - 18, h); autoBadge(); drawSelfTest();
 }

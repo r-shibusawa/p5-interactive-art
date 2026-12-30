@@ -53,7 +53,7 @@ function guess03(s) {
   if (r < 0.9 || id === 'hill') return { who: 1, name: nm + 'を動かす', set: [[id, 'x', q(clampv(s[id].x + rndRange(-0.3, 0.3), 0.1, 0.9))], [id, 'y', q(clampv(s[id].y + rndRange(-0.1, 0.1), 0.12, 0.85))]] }; return { who: 1, name: nm + 'を消す', set: [[id, 'on', 0]] };
 }
 function demo03() {                      // 自動デモ：任せる → まとめて戻す → 別の枝 → 1 手だけ戻す
-  let i = beat03++ % 9; if (i === 0) begin03(); if (i === 0 || i === 2) agent03(5); else if (i === 1) group03(); else if (i === 3 || i === 5) { let p = path03(cur03), ops = p.map((n) => hist03[n].op), a = p.findIndex((_, j) => (chain03(ops, j).length === 1) === (i === 3) && ops[j].who); pick03 = p[a < 0 ? 0 : a]; note03 = '選んだ手：' + hist03[pick03].op.name; }
+  let i = beat03++ % 9; if (i === 0) begin03(); if (i === 0 || i === 2) agent03(5); else if (i === 1) group03(); else if (i === 3 || i === 5) { let p = path03(cur03), ops = p.map((n) => hist03[n].op), a = p.findIndex((_, j) => (chain03(ops, j).length === 1) === (i === 3) && ops[j].who); if (p.length) { pick03 = p[a < 0 ? 0 : a]; note03 = '選んだ手：' + hist03[pick03].op.name; } }
   else if (i === 4) partial03(false); else if (i === 6) { partial03(false); } else if (i === 7) partial03(true); else do03({ who: 0, name: '舟を動かす', set: [['boat', 'x', 0.55], ['boat', 'y', 0.86]] });
 }
 
